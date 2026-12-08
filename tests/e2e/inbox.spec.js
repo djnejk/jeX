@@ -1,0 +1,12 @@
+const {test,expect}=require('./fixtures');
+const {execFileSync}=require('node:child_process');
+test('real reminder cron feeds inbox, filters, pagination, bulk actions and deep links',async({page})=>{
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));await page.goto('/login');await page.getByLabel('Uživatelské jméno nebo e-mail').fill('admin');await page.getByLabel('Heslo',{exact:true}).fill('test');await page.getByRole('button',{name:'Přihlásit se'}).click();await expect(page.getByRole('heading',{name:/Správce/})).toBeVisible();const token=await page.locator('meta[name=csrf-token]').getAttribute('content');const headers={'X-CSRF-Token':token};
+ const r=await page.request.post('/api/v1/tasks',{headers,data:{title:'Bulk inbox task','due_date':'2000-01-01'}});expect(r.status()).toBe(201);const task=(await r.json()).data;
+ for(let i=0;i<31;i++){const response=await page.request.post(`/api/v1/tasks/${task.id}/reminders`,{headers,data:{offset_minutes:i}});expect(response.status()).toBe(201);}
+ expect(execFileSync('php',['tools/test-run-cron.php','reminders:process'],{encoding:'utf8'}).trim()).toBe('31');expect(execFileSync('php',['tools/test-run-cron.php','reminders:process'],{encoding:'utf8'}).trim()).toBe('0');
+ await page.goto('/inbox?q=Bulk+inbox+task&status=open');await expect(page.locator('[data-inbox-id]')).toHaveCount(25);await expect(page.getByText('Strana 1 / 2 · 31 zpráv',{exact:true})).toBeVisible();await page.getByRole('button',{name:'Další →',exact:true}).click();await expect(page.locator('[data-inbox-id]')).toHaveCount(6);
+ await page.getByLabel('Vybrat tuto stránku',{exact:true}).check();await page.getByLabel('Hromadná akce',{exact:true}).selectOption('archive');await page.getByRole('button',{name:'Provést u vybraných',exact:true}).click();await expect(page.getByText('Strana 1 / 1 · 25 zpráv',{exact:true})).toBeVisible();
+ await page.getByLabel('Stav zprávy',{exact:true}).selectOption('archived');await page.getByRole('button',{name:'Filtrovat inbox',exact:true}).click();await expect(page.locator('[data-inbox-id]')).toHaveCount(6);await page.setViewportSize({width:390,height:844});expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();await page.screenshot({path:'test-results/inbox-mobile.png',fullPage:true,animations:'disabled'});
+ await page.getByRole('link',{name:'Otevřít související záznam →',exact:true}).first().click();await expect(page.getByRole('heading',{name:'Bulk inbox task',exact:true})).toBeVisible();expect(errors).toEqual([]);
+});

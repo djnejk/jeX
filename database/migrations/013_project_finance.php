@@ -1,0 +1,13 @@
+<?php
+declare(strict_types=1);
+use App\Core\Database;
+return static function(Database $db):void {
+    $id=$db->isMysql()?'BIGINT UNSIGNED PRIMARY KEY AUTO_INCREMENT':'INTEGER PRIMARY KEY AUTOINCREMENT';$ref=$db->isMysql()?'BIGINT UNSIGNED':'INTEGER';$tail=$db->isMysql()?' ENGINE=InnoDB DEFAULT CHARSET=utf8mb4':'';
+    $db->run("CREATE TABLE IF NOT EXISTS billing_items(id $id,owner_id $ref NOT NULL,project_id $ref NOT NULL,task_id $ref NULL,title VARCHAR(500) NOT NULL,description TEXT NOT NULL,quantity_milli BIGINT NOT NULL,unit VARCHAR(30) NOT NULL,unit_price_minor BIGINT NOT NULL,discount_bp INTEGER NOT NULL,vat_bp INTEGER NOT NULL,base_minor BIGINT NOT NULL,tax_minor BIGINT NOT NULL,total_minor BIGINT NOT NULL,currency VARCHAR(3) NOT NULL,state VARCHAR(20) NOT NULL DEFAULT 'planned',current_invoice_id $ref NULL,version INTEGER NOT NULL DEFAULT 1,created_at DATETIME NOT NULL,updated_at DATETIME NOT NULL,FOREIGN KEY(owner_id) REFERENCES users(id) ON DELETE RESTRICT,FOREIGN KEY(project_id) REFERENCES projects(id) ON DELETE RESTRICT,FOREIGN KEY(task_id) REFERENCES tasks(id) ON DELETE RESTRICT,FOREIGN KEY(current_invoice_id) REFERENCES invoices(id) ON DELETE RESTRICT)$tail");
+    $db->run("CREATE TABLE IF NOT EXISTS billing_item_allocations(id $id,billing_item_id $ref NOT NULL,invoice_id $ref NOT NULL,position INTEGER NOT NULL,item_snapshot TEXT NOT NULL,released_at DATETIME NULL,created_at DATETIME NOT NULL,UNIQUE(billing_item_id,invoice_id),FOREIGN KEY(billing_item_id) REFERENCES billing_items(id) ON DELETE RESTRICT,FOREIGN KEY(invoice_id) REFERENCES invoices(id) ON DELETE RESTRICT)$tail");
+    $db->run("CREATE TABLE IF NOT EXISTS project_costs(id $id,owner_id $ref NOT NULL,project_id $ref NOT NULL,title VARCHAR(190) NOT NULL,description TEXT NOT NULL,amount_minor BIGINT NOT NULL,currency VARCHAR(3) NOT NULL,state VARCHAR(20) NOT NULL,incurred_on DATE NULL,version INTEGER NOT NULL DEFAULT 1,created_at DATETIME NOT NULL,updated_at DATETIME NOT NULL,FOREIGN KEY(owner_id) REFERENCES users(id) ON DELETE RESTRICT,FOREIGN KEY(project_id) REFERENCES projects(id) ON DELETE RESTRICT)$tail");
+    foreach(['idx_billing_items_project'=>'billing_items(project_id,state,current_invoice_id)','idx_allocations_invoice'=>'billing_item_allocations(invoice_id,released_at)','idx_project_costs'=>'project_costs(project_id,state)']as$name=>$target){
+        if($db->isMysql()){if(!$db->one('SELECT INDEX_NAME FROM information_schema.statistics WHERE table_schema=DATABASE() AND table_name=? AND index_name=?',[strstr($target,'(',true),$name]))$db->run("CREATE INDEX $name ON $target");}
+        else $db->run("CREATE INDEX IF NOT EXISTS $name ON $target");
+    }
+};

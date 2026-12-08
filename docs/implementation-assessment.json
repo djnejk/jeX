@@ -1,0 +1,1439 @@
+{
+  "version": "1.0.0",
+  "assessed_on": "2026-12-09",
+  "method": "Manuální technický odhad podle normalizovaných funkčních kontrol; hotovo=1, částečně=0.5, chybí/neověřeno=0. Není to časový odhad ani produkční připravenost. Nejde o individuální akceptaci všech 1520 vět/odrážek; opakování, příklady, mimo-scope uploady/Android/offline a organizační instrukce nejsou samostatné funkce.",
+  "groups": [
+    {
+      "name": "Platforma",
+      "requirement_sections": [
+        "03",
+        "04",
+        "28"
+      ],
+      "evidence": [
+        "src/Core",
+        "tests/WorkspaceTest.php",
+        "tools/test-clean-install.ps1"
+      ],
+      "checks": [
+        {
+          "id": "CAP-01-01",
+          "title": "Front controller a PHP/Composer PSR-4",
+          "status": "implemented",
+          "gap": ""
+        },
+        {
+          "id": "CAP-01-02",
+          "title": "Verzované restartovatelné migrace a checksumy",
+          "status": "implemented",
+          "gap": ""
+        },
+        {
+          "id": "CAP-01-03",
+          "title": "PDO prepared statements a transakce/savepointy",
+          "status": "implemented",
+          "gap": ""
+        },
+        {
+          "id": "CAP-01-04",
+          "title": "Privátní config bez tajemství v repozitáři",
+          "status": "implemented",
+          "gap": ""
+        },
+        {
+          "id": "CAP-01-05",
+          "title": "Celé haléře a kontrolované integer výpočty",
+          "status": "implemented",
+          "gap": ""
+        },
+        {
+          "id": "CAP-01-06",
+          "title": "Modulární architektura a dependency injection",
+          "status": "implemented",
+          "gap": ""
+        },
+        {
+          "id": "CAP-01-07",
+          "title": "Cílový Nginx/PHP-FPM deployment",
+          "status": "partial",
+          "gap": "Konfigurace existuje, Linux/PHP 8.3/TLS běh neověřen."
+        },
+        {
+          "id": "CAP-01-08",
+          "title": "FK, indexy a historické snapshoty",
+          "status": "implemented",
+          "gap": ""
+        }
+      ]
+    },
+    {
+      "name": "Autentizace",
+      "requirement_sections": [
+        "05"
+      ],
+      "evidence": [
+        "src/Auth",
+        "tests/WorkspaceTest.php",
+        "tests/QueueTest.php"
+      ],
+      "checks": [
+        {
+          "id": "CAP-02-01",
+          "title": "Přihlášení/odhlášení a bezpečný hash hesla",
+          "status": "implemented",
+          "gap": ""
+        },
+        {
+          "id": "CAP-02-02",
+          "title": "IP a account rate limit",
+          "status": "implemented",
+          "gap": ""
+        },
+        {
+          "id": "CAP-02-03",
+          "title": "Sessions, expirace a revokace",
+          "status": "implemented",
+          "gap": ""
+        },
+        {
+          "id": "CAP-02-04",
+          "title": "Změna hesla s kontrolou současného",
+          "status": "implemented",
+          "gap": ""
+        },
+        {
+          "id": "CAP-02-05",
+          "title": "Jednorázový reset přes šifrovanou frontu",
+          "status": "implemented",
+          "gap": ""
+        },
+        {
+          "id": "CAP-02-06",
+          "title": "Seeder s produkční ochranou vývojového hesla",
+          "status": "implemented",
+          "gap": ""
+        },
+        {
+          "id": "CAP-02-07",
+          "title": "Správa celého profilu",
+          "status": "implemented",
+          "gap": "Jazyk a pásmo pevné podle výslovného rozhodnutí uživatele."
+        }
+      ]
+    },
+    {
+      "name": "Dashboard a navigace",
+      "requirement_sections": [
+        "06",
+        "07"
+      ],
+      "evidence": [
+        "src/Core/Application.php",
+        "public/assets/app.js",
+        "public/assets/billing.js",
+        "src/Workspace/DashboardService.php",
+        "tests/DashboardTest.php",
+        "tests/e2e/dashboard.spec.js"
+      ],
+      "checks": [
+        {
+          "id": "CAP-03-01",
+          "title": "Navigace skutečně implementovaných sekcí",
+          "status": "implemented",
+          "gap": ""
+        },
+        {
+          "id": "CAP-03-02",
+          "title": "Dnešní a nadcházející úkoly",
+          "status": "implemented",
+          "gap": ""
+        },
+        {
+          "id": "CAP-03-03",
+          "title": "Počty priorit a termínů",
+          "status": "implemented",
+          "gap": ""
+        },
+        {
+          "id": "CAP-03-04",
+          "title": "Aktivní projekty a rychlé myšlenky",
+          "status": "implemented",
+          "gap": ""
+        },
+        {
+          "id": "CAP-03-05",
+          "title": "Nedávná aktivita",
+          "status": "implemented",
+          "gap": ""
+        },
+        {
+          "id": "CAP-03-06",
+          "title": "Skutečné invoice/payment souhrny podle měn",
+          "status": "implemented",
+          "gap": ""
+        },
+        {
+          "id": "CAP-03-07",
+          "title": "Oddělené přehledy školy a komunikace",
+          "status": "implemented",
+          "gap": ""
+        },
+        {
+          "id": "CAP-03-08",
+          "title": "Přehled neuhrazených dokladů a recurring",
+          "status": "implemented",
+          "gap": ""
+        },
+        {
+          "id": "CAP-03-09",
+          "title": "Všechny rychlé dashboard akce",
+          "status": "implemented",
+          "gap": ""
+        }
+      ]
+    },
+    {
+      "name": "Poznámky",
+      "requirement_sections": [
+        "08"
+      ],
+      "evidence": [
+        "src/Workspace",
+        "tests/TaxonomyTest.php",
+        "tests/e2e/workspace.spec.js"
+      ],
+      "checks": [
+        {
+          "id": "CAP-04-01",
+          "title": "Poznámky a rychlé myšlenky se sdíleným modelem",
+          "status": "implemented",
+          "gap": ""
+        },
+        {
+          "id": "CAP-04-02",
+          "title": "Kategorie a chráněná systémová kategorie",
+          "status": "implemented",
+          "gap": ""
+        },
+        {
+          "id": "CAP-04-03",
+          "title": "Štítky a filtry",
+          "status": "implemented",
+          "gap": ""
+        },
+        {
+          "id": "CAP-04-04",
+          "title": "Bezpečný Markdown a formátovací ovládání",
+          "status": "implemented",
+          "gap": ""
+        },
+        {
+          "id": "CAP-04-05",
+          "title": "Připnutí, zpracování a archivace",
+          "status": "implemented",
+          "gap": ""
+        },
+        {
+          "id": "CAP-04-06",
+          "title": "Vazby na projekt/úkol/školu/klienta",
+          "status": "implemented",
+          "gap": ""
+        },
+        {
+          "id": "CAP-04-07",
+          "title": "Transakční převod na úkol bez duplicit",
+          "status": "implemented",
+          "gap": ""
+        },
+        {
+          "id": "CAP-04-08",
+          "title": "Plný editor a velké lookupy",
+          "status": "implemented",
+          "gap": ""
+        }
+      ]
+    },
+    {
+      "name": "Škola",
+      "requirement_sections": [
+        "09"
+      ],
+      "evidence": [
+        "src/Workspace",
+        "tests/WorkspaceTest.php",
+        "tests/e2e/workspace.spec.js"
+      ],
+      "checks": [
+        {
+          "id": "CAP-05-01",
+          "title": "Studijní období a jediná aktuální volba",
+          "status": "implemented",
+          "gap": ""
+        },
+        {
+          "id": "CAP-05-02",
+          "title": "Předměty, učitel a zkratka",
+          "status": "implemented",
+          "gap": ""
+        },
+        {
+          "id": "CAP-05-03",
+          "title": "Hierarchie období/předmět/projekt/úkol",
+          "status": "implemented",
+          "gap": ""
+        },
+        {
+          "id": "CAP-05-04",
+          "title": "Školní projekt s povinným kontextem",
+          "status": "implemented",
+          "gap": ""
+        },
+        {
+          "id": "CAP-05-05",
+          "title": "Poznámky a seznamy v kontextu",
+          "status": "implemented",
+          "gap": ""
+        },
+        {
+          "id": "CAP-05-06",
+          "title": "Velké školní seznamy a detail",
+          "status": "implemented",
+          "gap": ""
+        }
+      ]
+    },
+    {
+      "name": "Projekty a backlog",
+      "requirement_sections": [
+        "10",
+        "12"
+      ],
+      "evidence": [
+        "src/Workspace",
+        "tests/WorkspaceTest.php"
+      ],
+      "checks": [
+        {
+          "id": "CAP-06-01",
+          "title": "Jediná entita pro personal/school/order",
+          "status": "implemented",
+          "gap": ""
+        },
+        {
+          "id": "CAP-06-02",
+          "title": "Stavy, priorita, termíny a barva",
+          "status": "implemented",
+          "gap": ""
+        },
+        {
+          "id": "CAP-06-03",
+          "title": "Detail projektu se skutečným postupem",
+          "status": "implemented",
+          "gap": ""
+        },
+        {
+          "id": "CAP-06-04",
+          "title": "Backlog s vlastním stavem",
+          "status": "implemented",
+          "gap": ""
+        },
+        {
+          "id": "CAP-06-05",
+          "title": "Transakční konverze backlogu na úkol",
+          "status": "implemented",
+          "gap": ""
+        },
+        {
+          "id": "CAP-06-06",
+          "title": "Ochrana kontextu a opakovaného převodu",
+          "status": "implemented",
+          "gap": ""
+        },
+        {
+          "id": "CAP-06-07",
+          "title": "Úplná historie a velký detail",
+          "status": "implemented",
+          "gap": ""
+        },
+        {
+          "id": "CAP-06-08",
+          "title": "Kontextové nabídky bez nativních promptů",
+          "status": "implemented",
+          "gap": ""
+        }
+      ]
+    },
+    {
+      "name": "Úkoly",
+      "requirement_sections": [
+        "11"
+      ],
+      "evidence": [
+        "src/Workspace",
+        "src/Notifications/ReminderService.php",
+        "tests/ReminderTest.php",
+        "src/Notifications/ReminderDefaults.php",
+        "tests/ReminderDefaultsTest.php",
+        "tests/e2e/reminder-defaults.spec.js",
+        "tests/CollectionTest.php",
+        "tests/e2e/collections.spec.js"
+      ],
+      "checks": [
+        {
+          "id": "CAP-07-01",
+          "title": "Centrální úkoly a jednotné reference",
+          "status": "implemented",
+          "gap": ""
+        },
+        {
+          "id": "CAP-07-02",
+          "title": "Stavy a automatické completed_at",
+          "status": "implemented",
+          "gap": ""
+        },
+        {
+          "id": "CAP-07-03",
+          "title": "Priority, plánované a přesné UTC termíny",
+          "status": "implemented",
+          "gap": ""
+        },
+        {
+          "id": "CAP-07-04",
+          "title": "Checklist přidání/změna/odebrání",
+          "status": "implemented",
+          "gap": ""
+        },
+        {
+          "id": "CAP-07-05",
+          "title": "Seznam/tabulka/kanban",
+          "status": "implemented",
+          "gap": ""
+        },
+        {
+          "id": "CAP-07-06",
+          "title": "Hledání a základní filtry",
+          "status": "implemented",
+          "gap": ""
+        },
+        {
+          "id": "CAP-07-07",
+          "title": "Absolutní a relativní připomínky",
+          "status": "implemented",
+          "gap": ""
+        },
+        {
+          "id": "CAP-07-08",
+          "title": "Přepočet/cancel/generation/catch-up",
+          "status": "implemented",
+          "gap": ""
+        },
+        {
+          "id": "CAP-07-09",
+          "title": "Úplné řazení a rozsáhlé lookupy",
+          "status": "implemented",
+          "gap": ""
+        },
+        {
+          "id": "CAP-07-10",
+          "title": "Výchozí připomínky z osobního nastavení",
+          "status": "implemented",
+          "gap": ""
+        }
+      ]
+    },
+    {
+      "name": "Zakázky a finance",
+      "requirement_sections": [
+        "13"
+      ],
+      "evidence": [
+        "src/Billing/ProjectFinanceService.php",
+        "tests/ProjectFinanceTest.php"
+      ],
+      "checks": [
+        {
+          "id": "CAP-08-01",
+          "title": "Zakázka navázaná na obchodního klienta",
+          "status": "implemented",
+          "gap": ""
+        },
+        {
+          "id": "CAP-08-02",
+          "title": "Plánované a ready cenové položky",
+          "status": "implemented",
+          "gap": ""
+        },
+        {
+          "id": "CAP-08-03",
+          "title": "Množství/cena/sleva/DPH v celých škálách",
+          "status": "implemented",
+          "gap": ""
+        },
+        {
+          "id": "CAP-08-04",
+          "title": "Více položek do jednoho konceptu",
+          "status": "implemented",
+          "gap": ""
+        },
+        {
+          "id": "CAP-08-05",
+          "title": "Rezervace, snapshoty a ochrana duplicit",
+          "status": "implemented",
+          "gap": ""
+        },
+        {
+          "id": "CAP-08-06",
+          "title": "Uvolnění při povoleném void",
+          "status": "implemented",
+          "gap": ""
+        },
+        {
+          "id": "CAP-08-07",
+          "title": "Oddělené plán/draft/issued/payment kategorie",
+          "status": "implemented",
+          "gap": ""
+        },
+        {
+          "id": "CAP-08-08",
+          "title": "Interní plánované/vzniklé náklady",
+          "status": "implemented",
+          "gap": ""
+        },
+        {
+          "id": "CAP-08-09",
+          "title": "Souhrny a stránkování podle měn",
+          "status": "implemented",
+          "gap": ""
+        },
+        {
+          "id": "CAP-08-10",
+          "title": "Souběžné rezervace na MariaDB",
+          "status": "implemented",
+          "gap": ""
+        }
+      ]
+    },
+    {
+      "name": "Klienti",
+      "requirement_sections": [
+        "14"
+      ],
+      "evidence": [
+        "src/Portal",
+        "src/Workspace",
+        "tests/PortalTest.php",
+        "src/Workspace/ClientOverviewService.php",
+        "tests/PortalPaginationTest.php"
+      ],
+      "checks": [
+        {
+          "id": "CAP-09-01",
+          "title": "Adresář a obchodní identita oddělená od účtu",
+          "status": "implemented",
+          "gap": ""
+        },
+        {
+          "id": "CAP-09-02",
+          "title": "Osoba/podnikatel/firma a fakturační kontakty",
+          "status": "implemented",
+          "gap": ""
+        },
+        {
+          "id": "CAP-09-03",
+          "title": "Více účtů/zakázek pro klienta",
+          "status": "implemented",
+          "gap": ""
+        },
+        {
+          "id": "CAP-09-04",
+          "title": "Archivace bez smazání historie",
+          "status": "implemented",
+          "gap": ""
+        },
+        {
+          "id": "CAP-09-05",
+          "title": "Kompletní klientský detail/historie",
+          "status": "implemented",
+          "gap": ""
+        }
+      ]
+    },
+    {
+      "name": "Portál a sdílení",
+      "requirement_sections": [
+        "15"
+      ],
+      "evidence": [
+        "src/Portal",
+        "tests/PortalTest.php",
+        "tests/InvitationTest.php",
+        "tests/e2e/invitations.spec.js",
+        "tests/PortalPaginationTest.php",
+        "tests/e2e/portal-collections.spec.js"
+      ],
+      "checks": [
+        {
+          "id": "CAP-10-01",
+          "title": "Přímé klientské účty a deaktivace",
+          "status": "implemented",
+          "gap": ""
+        },
+        {
+          "id": "CAP-10-02",
+          "title": "72h one-use pozvánky link/email frontou",
+          "status": "implemented",
+          "gap": ""
+        },
+        {
+          "id": "CAP-10-03",
+          "title": "Explicitní projektové capabilities",
+          "status": "implemented",
+          "gap": ""
+        },
+        {
+          "id": "CAP-10-04",
+          "title": "Whitelist DTO a interní/client texty",
+          "status": "implemented",
+          "gap": ""
+        },
+        {
+          "id": "CAP-10-05",
+          "title": "Veřejné úkoly/poznámky a skrytá práce",
+          "status": "implemented",
+          "gap": ""
+        },
+        {
+          "id": "CAP-10-06",
+          "title": "Read-only share s expiry/rotation/revoke",
+          "status": "implemented",
+          "gap": ""
+        },
+        {
+          "id": "CAP-10-07",
+          "title": "Požadavek s approve/reject/convert",
+          "status": "implemented",
+          "gap": ""
+        },
+        {
+          "id": "CAP-10-08",
+          "title": "Vlastní faktury/PDF jen s oprávněním",
+          "status": "implemented",
+          "gap": ""
+        },
+        {
+          "id": "CAP-10-09",
+          "title": "Vlastní heslo a revokace sessions",
+          "status": "implemented",
+          "gap": ""
+        },
+        {
+          "id": "CAP-10-10",
+          "title": "Klientské UI a úplné preference",
+          "status": "implemented",
+          "gap": ""
+        }
+      ]
+    },
+    {
+      "name": "Inbox a komentáře",
+      "requirement_sections": [
+        "16"
+      ],
+      "evidence": [
+        "src/Notifications/InboxService.php",
+        "tests/InboxTest.php",
+        "tests/PortalTest.php"
+      ],
+      "checks": [
+        {
+          "id": "CAP-11-01",
+          "title": "Inbox se stavem read/open/resolved/archived",
+          "status": "implemented",
+          "gap": ""
+        },
+        {
+          "id": "CAP-11-02",
+          "title": "Filtry/hledání/paginace/bulk/deep links",
+          "status": "implemented",
+          "gap": ""
+        },
+        {
+          "id": "CAP-11-03",
+          "title": "Komentáře k zakázce i veřejnému úkolu",
+          "status": "implemented",
+          "gap": ""
+        },
+        {
+          "id": "CAP-11-04",
+          "title": "Vlastní editace s version a současným grantem",
+          "status": "implemented",
+          "gap": ""
+        },
+        {
+          "id": "CAP-11-05",
+          "title": "Transakční logické notifikace bez duplicit",
+          "status": "implemented",
+          "gap": ""
+        },
+        {
+          "id": "CAP-11-06",
+          "title": "Typová metadata a související komunikace",
+          "status": "implemented",
+          "gap": "Metadata a provázané komentáře ověřené; samostatný chat/thread systém původní zadání nepožaduje."
+        }
+      ]
+    },
+    {
+      "name": "Faktury",
+      "requirement_sections": [
+        "17"
+      ],
+      "evidence": [
+        "src/Billing",
+        "tests/InvoiceTest.php",
+        "tests/e2e/billing.spec.js",
+        "tests/FinanceAdjustmentsTest.php",
+        "tests/e2e/finance-adjustments.spec.js"
+      ],
+      "checks": [
+        {
+          "id": "CAP-12-01",
+          "title": "Samostatný/klientský/zakázkový koncept",
+          "status": "implemented",
+          "gap": ""
+        },
+        {
+          "id": "CAP-12-02",
+          "title": "Více řádků a přesná částková matematika",
+          "status": "implemented",
+          "gap": ""
+        },
+        {
+          "id": "CAP-12-03",
+          "title": "Dodavatel/odběratel/banka/symboly",
+          "status": "implemented",
+          "gap": ""
+        },
+        {
+          "id": "CAP-12-04",
+          "title": "Roční číselná řada a zamčené vystavení",
+          "status": "implemented",
+          "gap": ""
+        },
+        {
+          "id": "CAP-12-05",
+          "title": "Neměnný snapshot a privátní PDF archiv",
+          "status": "implemented",
+          "gap": ""
+        },
+        {
+          "id": "CAP-12-06",
+          "title": "Český vícestránkový PDF dokument",
+          "status": "implemented",
+          "gap": ""
+        },
+        {
+          "id": "CAP-12-07",
+          "title": "Částečné platby/přeplatky/storno platby",
+          "status": "implemented",
+          "gap": ""
+        },
+        {
+          "id": "CAP-12-08",
+          "title": "Email enqueue s autorizovanou PDF přílohou",
+          "status": "implemented",
+          "gap": ""
+        },
+        {
+          "id": "CAP-12-09",
+          "title": "Úplné storno všech daňových dokladů",
+          "status": "implemented",
+          "gap": ""
+        },
+        {
+          "id": "CAP-12-10",
+          "title": "Podporované CZK/EUR/USD a české DPH s platným kurzem",
+          "status": "implemented",
+          "gap": "Speciální daňové režimy/reverse-charge nejsou automatizované. Původní neurčitý název všechny režimy zpřesněn na skutečný český rozsah."
+        }
+      ]
+    },
+    {
+      "name": "Opakovaná fakturace",
+      "requirement_sections": [
+        "13"
+      ],
+      "evidence": [
+        "src/Billing/RecurringService.php",
+        "tests/RecurringTest.php",
+        "src/Notifications/UpcomingService.php",
+        "tests/UpcomingTest.php",
+        "tests/e2e/upcoming.spec.js"
+      ],
+      "checks": [
+        {
+          "id": "CAP-13-01",
+          "title": "Den/týden/měsíc/rok a násobky",
+          "status": "implemented",
+          "gap": ""
+        },
+        {
+          "id": "CAP-13-02",
+          "title": "Kotvení 29/30/31 a leap years",
+          "status": "implemented",
+          "gap": ""
+        },
+        {
+          "id": "CAP-13-03",
+          "title": "Pauzy a ukončení",
+          "status": "implemented",
+          "gap": ""
+        },
+        {
+          "id": "CAP-13-04",
+          "title": "Default draft a dvojí auto-issue opt-in",
+          "status": "implemented",
+          "gap": ""
+        },
+        {
+          "id": "CAP-13-05",
+          "title": "Catch-up, occurrence dedupe a rollback",
+          "status": "implemented",
+          "gap": ""
+        },
+        {
+          "id": "CAP-13-06",
+          "title": "Historie ceny/období a oddělené recurring zdroje",
+          "status": "implemented",
+          "gap": ""
+        },
+        {
+          "id": "CAP-13-07",
+          "title": "Předběžná upozornění před obdobím",
+          "status": "implemented",
+          "gap": "Pevná okna 3 dny projekt / 7 dnů služba; scheduler a skutečné doručení zůstávají neověřené."
+        }
+      ]
+    },
+    {
+      "name": "Kalendář a ICS",
+      "requirement_sections": [
+        "18"
+      ],
+      "evidence": [
+        "src/Calendar",
+        "tests/CalendarTest.php",
+        "tests/e2e/calendar.spec.js"
+      ],
+      "checks": [
+        {
+          "id": "CAP-14-01",
+          "title": "Odvozené skutečné zdroje bez kopírování úkolů",
+          "status": "implemented",
+          "gap": ""
+        },
+        {
+          "id": "CAP-14-02",
+          "title": "Samostatné celodenní/časové události",
+          "status": "implemented",
+          "gap": ""
+        },
+        {
+          "id": "CAP-14-03",
+          "title": "Měsíc/týden/den/seznam a filtry",
+          "status": "implemented",
+          "gap": ""
+        },
+        {
+          "id": "CAP-14-04",
+          "title": "Více scoped feedů, hash/rotation/revoke",
+          "status": "implemented",
+          "gap": ""
+        },
+        {
+          "id": "CAP-14-05",
+          "title": "UID/SEQUENCE/cancellation/escaping/folding",
+          "status": "implemented",
+          "gap": ""
+        },
+        {
+          "id": "CAP-14-06",
+          "title": "UTC a celodenní exclusive DTEND",
+          "status": "implemented",
+          "gap": ""
+        },
+        {
+          "id": "CAP-14-07",
+          "title": "Podzimní dvojznačný čas",
+          "status": "implemented",
+          "gap": ""
+        },
+        {
+          "id": "CAP-14-08",
+          "title": "Odběr externím kalendářem",
+          "status": "partial",
+          "gap": "ICS validátor prošel, skutečná Google synchronizace neověřena."
+        }
+      ]
+    },
+    {
+      "name": "Notifikace",
+      "requirement_sections": [
+        "19"
+      ],
+      "evidence": [
+        "src/Notifications",
+        "tests/NotificationPreferencesTest.php",
+        "tests/OverdueTest.php",
+        "src/Notifications/UpcomingService.php",
+        "tests/UpcomingTest.php",
+        "tests/e2e/upcoming.spec.js",
+        "src/Notifications/ClientNotificationPreferences.php",
+        "tests/ClientNotificationPreferencesTest.php",
+        "tests/e2e/client-notifications.spec.js"
+      ],
+      "checks": [
+        {
+          "id": "CAP-15-01",
+          "title": "Skutečné reminder/overdue/communication/recurring zdroje",
+          "status": "implemented",
+          "gap": ""
+        },
+        {
+          "id": "CAP-15-02",
+          "title": "Per-event owner kanály s version",
+          "status": "implemented",
+          "gap": ""
+        },
+        {
+          "id": "CAP-15-03",
+          "title": "Revalidace relevance a grantu před transportem",
+          "status": "implemented",
+          "gap": ""
+        },
+        {
+          "id": "CAP-15-04",
+          "title": "Bezpečnostní reset/pozvánka samostatnými pravidly",
+          "status": "implemented",
+          "gap": ""
+        },
+        {
+          "id": "CAP-15-05",
+          "title": "Klientské preference kanálů",
+          "status": "implemented",
+          "gap": "Inbox a email pro zprávy a odpovědi na požadavky; klientský push není podporován. Skutečné doručení neověřeno."
+        },
+        {
+          "id": "CAP-15-06",
+          "title": "Blížící se termín projektu",
+          "status": "implemented",
+          "gap": "Pevná okna 3 dny projekt / 7 dnů služba; scheduler a skutečné doručení zůstávají neověřené."
+        },
+        {
+          "id": "CAP-15-07",
+          "title": "Upcoming recurring před obdobím",
+          "status": "implemented",
+          "gap": "Pevná okna 3 dny projekt / 7 dnů služba; scheduler a skutečné doručení zůstávají neověřené."
+        }
+      ]
+    },
+    {
+      "name": "Fronta",
+      "requirement_sections": [
+        "20"
+      ],
+      "evidence": [
+        "src/Notifications/QueueService.php",
+        "tests/QueueTest.php"
+      ],
+      "checks": [
+        {
+          "id": "CAP-16-01",
+          "title": "Šifrovaný outbox a unikátní dedupe",
+          "status": "implemented",
+          "gap": ""
+        },
+        {
+          "id": "CAP-16-02",
+          "title": "Lease rezervace a SKIP LOCKED SQL",
+          "status": "implemented",
+          "gap": ""
+        },
+        {
+          "id": "CAP-16-03",
+          "title": "Retry/backoff/max attempts",
+          "status": "implemented",
+          "gap": ""
+        },
+        {
+          "id": "CAP-16-04",
+          "title": "Recovery expirovaných lease",
+          "status": "implemented",
+          "gap": ""
+        },
+        {
+          "id": "CAP-16-05",
+          "title": "Bezpečné API list/control bez payloadu",
+          "status": "implemented",
+          "gap": ""
+        },
+        {
+          "id": "CAP-16-06",
+          "title": "Transakční rollback s doménovou změnou",
+          "status": "implemented",
+          "gap": ""
+        },
+        {
+          "id": "CAP-16-07",
+          "title": "Úplná administrace fronty",
+          "status": "implemented",
+          "gap": ""
+        },
+        {
+          "id": "CAP-16-08",
+          "title": "Víceprocesové MySQL ověření workerů",
+          "status": "implemented",
+          "gap": ""
+        }
+      ]
+    },
+    {
+      "name": "Transporty",
+      "requirement_sections": [
+        "21",
+        "22"
+      ],
+      "evidence": [
+        "src/Notifications",
+        "tests/TransportTest.php"
+      ],
+      "checks": [
+        {
+          "id": "CAP-17-01",
+          "title": "PHPMailer UTF-8/HTML/plain/PDF MIME",
+          "status": "implemented",
+          "gap": ""
+        },
+        {
+          "id": "CAP-17-02",
+          "title": "SMTP konfigurace a safe chyby",
+          "status": "implemented",
+          "gap": ""
+        },
+        {
+          "id": "CAP-17-03",
+          "title": "Push RFC3986/bounds/timeout/HTTP klasifikace",
+          "status": "implemented",
+          "gap": ""
+        },
+        {
+          "id": "CAP-17-04",
+          "title": "Adapter mocky bez sítě",
+          "status": "implemented",
+          "gap": ""
+        },
+        {
+          "id": "CAP-17-05",
+          "title": "Skutečný SMTP/TLS test doručení",
+          "status": "pending",
+          "gap": "Provozní krok odložen podle uživatele; viz LOCAL_ACCEPTANCE.md a DEPLOYMENT.md."
+        },
+        {
+          "id": "CAP-17-06",
+          "title": "Skutečný WirePusher/provider kontrakt",
+          "status": "partial",
+          "gap": "Skutečný read-only cURL/TLS200 ověřen; doručení zařízení a úplný živý response kontrakt neověřené."
+        }
+      ]
+    },
+    {
+      "name": "Crony a monitoring",
+      "requirement_sections": [
+        "23"
+      ],
+      "evidence": [
+        "src/Core/OperationsService.php",
+        "tests/OperationsTest.php",
+        "docs/CRON.md"
+      ],
+      "checks": [
+        {
+          "id": "CAP-18-01",
+          "title": "CLI procesory a dokumentovaný plán",
+          "status": "implemented",
+          "gap": ""
+        },
+        {
+          "id": "CAP-18-02",
+          "title": "File locks a execution logs",
+          "status": "implemented",
+          "gap": ""
+        },
+        {
+          "id": "CAP-18-03",
+          "title": "Owner opt-in/grace/late/failed/stuck přehled",
+          "status": "implemented",
+          "gap": ""
+        },
+        {
+          "id": "CAP-18-04",
+          "title": "Queue backlog/leases/failed scope",
+          "status": "implemented",
+          "gap": ""
+        },
+        {
+          "id": "CAP-18-05",
+          "title": "Incident dedupe/resolve/generation",
+          "status": "implemented",
+          "gap": ""
+        },
+        {
+          "id": "CAP-18-06",
+          "title": "Instalace a ověření scheduleru na cílovém serveru",
+          "status": "pending",
+          "gap": "Provozní krok odložen podle uživatele; viz LOCAL_ACCEPTANCE.md a DEPLOYMENT.md."
+        },
+        {
+          "id": "CAP-18-07",
+          "title": "Vnější dohled při úplném výpadku serveru",
+          "status": "pending",
+          "gap": "Provozní krok odložen podle uživatele; viz LOCAL_ACCEPTANCE.md a DEPLOYMENT.md."
+        }
+      ]
+    },
+    {
+      "name": "Nastavení",
+      "requirement_sections": [
+        "24"
+      ],
+      "evidence": [
+        "src/Core/Application.php",
+        "public/assets/app.js",
+        "src/Auth/ProfileService.php",
+        "tests/ProfileTest.php",
+        "tests/e2e/profile.spec.js",
+        "src/Notifications/ReminderDefaults.php",
+        "tests/ReminderDefaultsTest.php",
+        "tests/e2e/reminder-defaults.spec.js"
+      ],
+      "checks": [
+        {
+          "id": "CAP-19-01",
+          "title": "Jméno/email/heslo",
+          "status": "implemented",
+          "gap": ""
+        },
+        {
+          "id": "CAP-19-02",
+          "title": "Light/dark/system",
+          "status": "implemented",
+          "gap": ""
+        },
+        {
+          "id": "CAP-19-03",
+          "title": "Billing/ICS/kategorie/štítky",
+          "status": "implemented",
+          "gap": ""
+        },
+        {
+          "id": "CAP-19-04",
+          "title": "Dostupnost kanálů/verze/DB/cron/queue stav",
+          "status": "implemented",
+          "gap": ""
+        },
+        {
+          "id": "CAP-19-05",
+          "title": "Změna username",
+          "status": "implemented",
+          "gap": ""
+        },
+        {
+          "id": "CAP-19-06",
+          "title": "Pevná čeština a Europe/Prague dle rozhodnutí uživatele",
+          "status": "implemented",
+          "gap": "Původní přepínání zrušeno výslovným pokynem 8. 12. 2026; nejde o implementaci více jazyků/pásem."
+        },
+        {
+          "id": "CAP-19-07",
+          "title": "Výchozí reminder předvolby",
+          "status": "implemented",
+          "gap": ""
+        }
+      ]
+    },
+    {
+      "name": "UX",
+      "requirement_sections": [
+        "25"
+      ],
+      "evidence": [
+        "public/assets",
+        "tests/e2e"
+      ],
+      "checks": [
+        {
+          "id": "CAP-20-01",
+          "title": "Responzivní light/dark vizuální systém",
+          "status": "implemented",
+          "gap": ""
+        },
+        {
+          "id": "CAP-20-02",
+          "title": "Dialogy, formuláře, toasty a prázdné/chybové stavy",
+          "status": "implemented",
+          "gap": ""
+        },
+        {
+          "id": "CAP-20-03",
+          "title": "Asynchronní běžné operace a disable při ukládání",
+          "status": "implemented",
+          "gap": ""
+        },
+        {
+          "id": "CAP-20-04",
+          "title": "Globální hledání s permissions",
+          "status": "implemented",
+          "gap": ""
+        },
+        {
+          "id": "CAP-20-05",
+          "title": "Klávesnice/a11y ve všech scénářích",
+          "status": "partial",
+          "gap": "Axe hlavní stránky/editor light/dark a klávesnicové E2E prošly; kompletní manuální audit všech možných stavů není certifikovaný."
+        },
+        {
+          "id": "CAP-20-06",
+          "title": "Všechna potvrzení bez promptů",
+          "status": "implemented",
+          "gap": ""
+        },
+        {
+          "id": "CAP-20-07",
+          "title": "České prostředí a sdílené popisky podle rozhodnutí uživatele",
+          "status": "implemented",
+          "gap": "Pouze čeština; celý katalog dalších jazyků ani přepínač se podle ADR048 nyní nezavádí."
+        },
+        {
+          "id": "CAP-20-08",
+          "title": "Ikonová knihovna",
+          "status": "implemented",
+          "gap": ""
+        }
+      ]
+    },
+    {
+      "name": "Bezpečnost",
+      "requirement_sections": [
+        "26"
+      ],
+      "evidence": [
+        "src/Auth",
+        "src/Core/Application.php",
+        "docs/SECURITY.md"
+      ],
+      "checks": [
+        {
+          "id": "CAP-21-01",
+          "title": "CSRF, sessions cookies a bezpečnostní hlavičky",
+          "status": "implemented",
+          "gap": ""
+        },
+        {
+          "id": "CAP-21-02",
+          "title": "Owner/client ownership a IDOR testy",
+          "status": "implemented",
+          "gap": ""
+        },
+        {
+          "id": "CAP-21-03",
+          "title": "Escapování a bezpečný Markdown",
+          "status": "implemented",
+          "gap": ""
+        },
+        {
+          "id": "CAP-21-04",
+          "title": "Privátní tokeny/PDF/config a kontrola secretů",
+          "status": "implemented",
+          "gap": ""
+        },
+        {
+          "id": "CAP-21-05",
+          "title": "Akční/anonymní rate limity",
+          "status": "implemented",
+          "gap": ""
+        },
+        {
+          "id": "CAP-21-06",
+          "title": "Úplný penetrační/load/security audit",
+          "status": "partial",
+          "gap": "Interní security review/E2E, dependency/secret audit a velké fixture seznamy prošly; externí pentest/zátěž cílového serveru odložené."
+        }
+      ]
+    },
+    {
+      "name": "Historie a logy",
+      "requirement_sections": [
+        "27",
+        "31"
+      ],
+      "evidence": [
+        "src/Core/Logger.php",
+        "docs/SECURITY.md",
+        "tests/AuditTest.php",
+        "tests/BackupTest.php",
+        "tests/FileMaintenanceTest.php",
+        "tools/mysql-integration.php"
+      ],
+      "checks": [
+        {
+          "id": "CAP-22-01",
+          "title": "Oddělená DB activity a security audit",
+          "status": "implemented",
+          "gap": ""
+        },
+        {
+          "id": "CAP-22-02",
+          "title": "Bezpečné request chyby a Monolog rotace",
+          "status": "implemented",
+          "gap": ""
+        },
+        {
+          "id": "CAP-22-03",
+          "title": "Úplnost původních/nových hodnot a všech akcí",
+          "status": "implemented",
+          "gap": ""
+        },
+        {
+          "id": "CAP-22-04",
+          "title": "Souborové error/security/cron/delivery kanály",
+          "status": "implemented",
+          "gap": ""
+        },
+        {
+          "id": "CAP-22-05",
+          "title": "Automatický úklid orphan PDF/temp",
+          "status": "implemented",
+          "gap": ""
+        },
+        {
+          "id": "CAP-22-06",
+          "title": "Bezpečný zálohovací skript",
+          "status": "implemented",
+          "gap": ""
+        },
+        {
+          "id": "CAP-22-07",
+          "title": "Prakticky ověřená obnova zálohy",
+          "status": "implemented",
+          "gap": ""
+        }
+      ]
+    },
+    {
+      "name": "API a testování",
+      "requirement_sections": [
+        "29",
+        "32"
+      ],
+      "evidence": [
+        "docs/API.md",
+        "tests",
+        "tools/test-router.php",
+        "tests/ApiTokenTest.php",
+        "tests/e2e/security.spec.js",
+        "tools/mysql-integration.php"
+      ],
+      "checks": [
+        {
+          "id": "CAP-23-01",
+          "title": "Verzované JSON API pro skutečné moduly",
+          "status": "implemented",
+          "gap": ""
+        },
+        {
+          "id": "CAP-23-02",
+          "title": "Sdílená business logika/validace/status kódy",
+          "status": "implemented",
+          "gap": ""
+        },
+        {
+          "id": "CAP-23-03",
+          "title": "Paginace/filtry/řazení všude",
+          "status": "implemented",
+          "gap": "Pracovní i portálové seznamy, služby/historie a pozvánky mají stránky; bounded přehledy odkazují na celé výsledky."
+        },
+        {
+          "id": "CAP-23-04",
+          "title": "Mobilní autentizační tokeny",
+          "status": "implemented",
+          "gap": ""
+        },
+        {
+          "id": "CAP-23-05",
+          "title": "Izolované PHP/SQLite a Chromium scénáře",
+          "status": "implemented",
+          "gap": ""
+        },
+        {
+          "id": "CAP-23-06",
+          "title": "Peníze/PDF/recurrence/ICS/calendar/transport testy",
+          "status": "implemented",
+          "gap": ""
+        },
+        {
+          "id": "CAP-23-07",
+          "title": "Samostatná MySQL test DB a concurrency scénáře",
+          "status": "implemented",
+          "gap": ""
+        },
+        {
+          "id": "CAP-23-08",
+          "title": "PHP 8.3 Linux/Nginx/FPM smoke",
+          "status": "pending",
+          "gap": "Provozní krok odložen podle uživatele; viz LOCAL_ACCEPTANCE.md a DEPLOYMENT.md."
+        }
+      ]
+    },
+    {
+      "name": "Dokumentace a předání",
+      "requirement_sections": [
+        "02",
+        "34",
+        "35"
+      ],
+      "evidence": [
+        "docs",
+        "AGENTS.md",
+        "docs/FINAL_REVIEW.md",
+        "docs/final-review-assessment.json"
+      ],
+      "checks": [
+        {
+          "id": "CAP-24-01",
+          "title": "Analýza a 1520 traceable původních ustanovení",
+          "status": "implemented",
+          "gap": ""
+        },
+        {
+          "id": "CAP-24-02",
+          "title": "Architektura/API/security/deployment/runbook",
+          "status": "implemented",
+          "gap": ""
+        },
+        {
+          "id": "CAP-24-03",
+          "title": "Individuální finální akceptace všech REQ",
+          "status": "implemented",
+          "gap": "Každé původní ID má konkrétní modul, ověření, stav a omezení; není to1520 jednotlivých testů ani produkční akceptace."
+        },
+        {
+          "id": "CAP-24-04",
+          "title": "Kompletní produkční Definition of Done",
+          "status": "pending",
+          "gap": "Provozní krok odložen podle uživatele; viz LOCAL_ACCEPTANCE.md a DEPLOYMENT.md."
+        }
+      ]
+    }
+  ],
+  "status_note": "Zbývající body zahrnují odložený cílový deployment, skutečné doručení/externí kalendář a širší produkční audit. Lokální MariaDB concurrency, šifrovaná obnova i čistá místní instalace už prošly. Kompletní daňové režimy ani certifikace přístupnosti se tímto neslibují."
+}

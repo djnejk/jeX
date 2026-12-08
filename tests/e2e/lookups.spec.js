@@ -1,0 +1,12 @@
+const {test,expect}=require('./fixtures');
+const {execFileSync}=require('node:child_process');
+test('references beyond bootstrap limit are searchable, selected, preserved and usable as filters',async({page})=>{
+ const fixture=JSON.parse(execFileSync('php',['tools/test-lookup-fixture.php'],{encoding:'utf8'}));const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.goto('/login');await page.getByLabel('Uživatelské jméno nebo e-mail').fill('admin');await page.getByLabel('Heslo',{exact:true}).fill('test');await page.getByRole('button',{name:'Přihlásit se'}).click();await expect(page).toHaveURL(/dashboard/);
+ const boot=(await (await page.request.get('/api/v1/bootstrap')).json()).data;expect(boot.lookups.projects.some(r=>r.id===fixture.id)).toBeFalsy();
+ await page.goto('/tasks');await page.getByRole('button',{name:/Přidat úkol/}).click();await page.getByLabel('Název',{exact:true}).fill('Beyond bootstrap task');await page.getByLabel('Hledat ve výběru: Projekt',{exact:true}).fill(fixture.title);const select=page.getByLabel('Projekt',{exact:true});await expect(select.locator('option').filter({hasText:fixture.title})).toHaveCount(1);await select.selectOption(String(fixture.id));await page.getByRole('button',{name:'Uložit',exact:true}).click();await expect(page.getByRole('dialog')).not.toBeVisible();
+ const list=(await (await page.request.get('/api/v1/tasks?q=Beyond%20bootstrap%20task')).json()).data;expect(list[0].project_id).toBe(fixture.id);await page.goto('/tasks/'+list[0].id);await expect(page.getByText(fixture.title,{exact:true})).toBeVisible();await page.getByRole('button',{name:'Upravit',exact:true}).click();await expect(page.getByLabel('Projekt',{exact:true})).toHaveValue(String(fixture.id));await page.getByRole('button',{name:'Uložit',exact:true}).click();await expect(page.getByRole('dialog')).not.toBeVisible();
+ await page.goto('/tasks?project_id='+fixture.id);await expect(page.getByLabel('Všechny projekty',{exact:true})).toHaveValue(String(fixture.id));await expect(page.getByRole('link',{name:'Beyond bootstrap task',exact:true})).toBeVisible();
+ await page.getByLabel('Hledat ve výběru: Všechny projekty',{exact:true}).fill('ZZZ lookup fixture');await expect(page.locator('.lookup-search').filter({has:page.getByLabel('Hledat ve výběru: Všechny projekty',{exact:true})})).toContainText('510 výsledků');
+ await page.setViewportSize({width:390,height:844});expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();expect(errors).toEqual([]);
+});

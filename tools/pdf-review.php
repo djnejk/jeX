@@ -1,0 +1,9 @@
+<?php
+declare(strict_types=1);
+// Isolated visual fixture: never reads the actual config.php or remote database.
+require dirname(__DIR__).'/vendor/autoload.php';
+$root=dirname(__DIR__);$config=require $root.'/config.example.php';$config['database']=['driver'=>'sqlite','sqlite_path'=>':memory:'];$config['app']['key']=str_repeat('d',64);$config['billing']['pdf_directory']=$root.'/storage/pdf-review';
+$db=new App\Core\Database($config['database']);(new App\Core\Migrator($db,$root.'/database/migrations'))->migrate();$owner=['id'=>(new App\Auth\AuthService($db,$config))->seed('review-password-safe'),'role'=>'owner'];
+$items=[];for($n=1;$n<=65;$n++)$items[]=['title'=>"Položka $n - Žluťoučký kůň, příprava a technická správa aplikace",'quantity'=>'1.250','unit'=>'hod','unit_price'=>'1200.50','discount_percent'=>$n%3?'0':'5','vat_percent'=>$n%2?'21':'12'];
+$billing=new App\Billing\InvoiceService($db,$config,$root);$i=$billing->save(['supplier'=>['name'=>'Správce aplikace - Vývoj a správa webových aplikací','street'=>'Příkladná 123','city'=>'Praha','postal_code'=>'11000','country'=>'CZ','company_id'=>'12345678','vat_id'=>'CZ12345678'],'customer'=>['name'=>'Žluťoučký kůň a chytrá řešení s.r.o.','street'=>'Říční 48','city'=>'Brno','postal_code'=>'60200','country'=>'CZ','company_id'=>'87654321'],'issue_date'=>'2026-12-08','due_date'=>'2026-12-22','taxable_date'=>'2026-12-08','currency'=>'CZK','billing'=>['vat_payer'=>1,'bank_account'=>'123456789/0100','note'=>'Děkujeme za spolupráci. Vícestránková kontrola české diakritiky a opakovaných hlaviček tabulky.'],'items'=>$items],$owner);
+$issued=$billing->issue((int)$i['id'],1,$owner);$pdf=$billing->pdf((int)$i['id'],$owner);file_put_contents($root.'/storage/pdf-review/multipage.pdf',$pdf['bytes']);echo "Isolated PDF visual fixture: storage/pdf-review/multipage.pdf\n";
