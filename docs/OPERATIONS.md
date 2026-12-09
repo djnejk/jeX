@@ -1,38 +1,48 @@
-# Provozní dohled — 0.8
+# Provoz
 
-## Aktivace a skutečný stav
+## Oznámení a fronta
 
-Dashboard a Nastavení čtou owner-only GET /api/v1/system/operations. Přehled je read-only: ukazuje cron logs, poslední úspěch a toleranci, owner-scoped metriky fronty a historii incidentů. Nevytváří incident pouhým načtením stránky. Pending/processing/retry/sent/failed/cancelled počty nezahrnují cizího vlastníka; zahrnují vlastní klientské účty. Payload, adresy příjemců, lease tokeny a transport credentials se nevracejí.
+Inbox je součástí aplikace. E-mail a push se konfigurují v soukromém config.php; ve výchozí ukázce jsou vypnuté. V Nastavení si uživatel vybírá kanály jednotlivých událostí. Klientský účet má vlastní preference oznámení.
 
-Defaultně je dohled vypnutý. Owner PATCH /api/v1/settings/operations nastaví enabled=0/1 + version. Zapnutí uloží enabled_at a poskytne počáteční toleranci; starý neúspěšný/running log před aktivací nezpůsobí okamžitý falešný incident. Při vypnutí se uzavřou aktivní incidenty a queued system alert worker již nepředá transportu. Mutace má CSRF, owner row lock a optimistic version.
+SMTP podporuje přihlášení a TLS/SSL. U WirePusher nastavte device ID a povolte kanál. Aplikace nevypíná ověřování HTTPS certifikátu; při chybě certifikátu opravte důvěryhodné CA na serveru nebo nastavte wirepusher.ca_file. Na Windows může cURL využít systémové úložiště certifikátů.
 
-Zapnutí preference **neinstaluje** scheduler. Příkaz system:monitor musí běžet na serveru. Je monitorována i jeho vlastní historie, ale aplikace nedokáže odeslat zprávu, když neběží žádný cron nebo celý server. Úplný výpadek vyžaduje externí dohled; při otevření Nastavení lze zpoždění vidět bez spuštění procesoru.
+Zprávy se ukládají do šifrované fronty. queue:work vybírá splatné položky, rezervuje je a při dočasné chybě naplánuje další pokus. Trvalé chyby jsou viditelné v přehledu fronty spolu s historií pokusů. Správce může zprávu zrušit nebo znovu zařadit. Již zahájený síťový přenos nelze odvolat; při nejistém výsledku transportu může opakování způsobit duplicitní doručení.
 
-## Kritéria
+Před odesláním se znovu ověřují relevantní preference, platnost pozvánky a klientská oprávnění. Funkce testovacího oznámení vytváří skutečnou zprávu pro worker. Instalace potřebných procesů je v [CRON](CRON.md).
 
-| Příkaz | Tolerance bez úspěchu / maximálního běhu |
-|---|---:|
-| queue:work | 5 min |
-| queue:recover | 15 min |
-| reminders:process | 5 min |
-| tasks:check-overdue | 15 min |
-| invoices:check-overdue | 180 min |
-| billing:process-recurring | 180 min |
-| maintenance:cleanup | 2880 min |
-| system:monitor | 10 min |
+## Monitoring a logy
 
-Stavy disabled/ok/running/waiting/late/never/failed/stuck jsou odvozené od UTC času, posledního běhu/úspěchu a aktivace. failed se řeší i před překročením stáří. Výpadek cronu, trvale failed zprávy, splatný backlog starší 600 s a expirované processing leases jsou samostatné alert keys. Backoff zpráva, jejíž available_at je v budoucnu, není splatný backlog.
+Provozní přehled v Nastavení zobrazuje poslední běhy cronů, stav fronty a incidenty. Volitelný dohled aktivujte v Nastavení a naplánujte system:monitor. Zapnutí preference samo nenainstaluje scheduler.
 
-## Incidenty a fronta
+Dohled upozorňuje na opožděné nebo chybující procesy, nevyřízené zprávy a expirované rezervace. Opakovaná kontrola stejného problému aktualizuje incident; po nápravě jej uzavře. Úplný výpadek serveru nebo celého scheduleru musí sledovat vnější monitoring.
 
-system:monitor má stejný CLI flock a cron_execution_logs jako ostatní procesory. OperationsService zamkne vlastníka a transakčně vytvoří/aktualizuje operational_alerts. UNIQUE(owner_id,alert_key) odděluje typ problému. Při prvním vzniku incidentu nebo opětovném výskytu po nápravě se zvýší generation a vznikne jeden event/inbox/outbox. Další kontrola pouze aktualizuje pozorování/body a nespamuje. Když problém zmizí, active=0 + resolved_at, historie zůstává.
+Souborové logy jsou neveřejné a rotují po 14 dnech. Audit důležitých akcí a historie entit jsou uložené odděleně v databázi. Do webserverových logů nezapisujte tokeny v query ani celé adresy ICS feedů; bezpečný formát je v deploy/nginx-http.conf.
 
-system_alert má vždy inbox a volitelné email/push preference. Transport nadále vyžaduje privátně zapnutý kanál a queue:work. Worker znovu ověří monitoring enabled, owner, aktivitu incidentu a generation. Starý vyřešený/vypnutý incident se neodešle. Stav je poslední zjištění procesoru; odstranění chyby těsně před transportem bez další kontroly nemusí být ještě v incidentu zapsané. Již zahájený síťový přenos nejde odvolat.
+## Zálohy a obnova
 
-## Ověření a limity
+Záloha zahrnuje databázi, config.php a privátní PDF archivy. bin/backup.php vytváří ZIP s AES256 a manifestem SHA256. Vyžaduje samostatný hex klíč o délce 32 bajtů; aplikační klíč se jako zálohovací použít nesmí.
 
-OperationsTest: disabled default, startup grace, starý running log, failed/stuck/recovery/recur dedupe, backlog/lease metriky, redakce payloadu, version/role a worker cancellation po vypnutí. Chromium operations scénář zapne dohled v izolované SQLite, vytvoří bezpečnou failed fixture, reálně spustí testovací monitor dvakrát, ověří jediný incident a vypnutí/uzavření. Mobilní přehled zkontrolován bez horizontálního přetečení.
+Nejprve připravte neveřejný adresář. Klíč uchovávejte odděleně od archivů a jejich kopií mimo server.
 
-Migrace 014 na finální DB vytvořila pouze tabulku. Dohled ani testovací incidenty nebyly nástroji zapnuty nad finálními daty; skutečné email/push se neodesílaly. Serverový crontab, externí dohled, víceprocesová MariaDB, uživatelsky konfigurovatelné tolerance a úplné oddělené souborové log kanály zůstávají otevřené.
+```bash
+php bin/backup.php key:create /private/jex-backup-key.txt
+php bin/backup.php create /private/jex-backup-key.txt /private/jex-backup.zip
+php bin/backup.php restore /private/jex-backup-key.txt /private/jex-backup.zip /private/jex-restore jex_restore_manual
+```
 
-Upcoming 0.11 přidává projects:check-upcoming a billing:check-upcoming do sledovaných příkazů s tolerancí 10800 s. Při nasazení je třeba přidat hodinový scheduler, jinak zapnutý dohled po grace oznámí chybějící běh. UI aktivace sama cron neinstaluje.
+Obnova používá nový adresář a pro MySQL/MariaDB nové prázdné schéma jex_restore_*. Aktivní databázi ani konfiguraci nepřepisuje. Kontroluje položky archivu, manifest, počty řádků a integritu vazeb. Částečně neúspěšně obnovený cíl nepřepínejte do provozu.
+
+Naplánujte pravidelné zálohy, retenci a obnovovací zkoušky. Samotná existence archivu nezaručuje použitelnost obnovy.
+
+## Údržba
+
+maintenance:cleanup uklízí expirované relace a resety, staré záznamy limitů, dokončené zprávy podle retence a povolené pracovní soubory.
+
+Samostatný souborový úklid nejprve zkontrolujte bez zápisu:
+
+```bash
+php bin/console.php maintenance:files
+php bin/console.php maintenance:files --apply
+```
+
+Smaže pouze povolené soubory starší 7 dnů: neodkazované PDF s archivním názvem a cache .tmp. Odkazy kontroluje vůči původním i opravným dokladům, symlinky ani obecné uživatelské soubory neprochází. Aplikace nepodporuje obecné uživatelské uploady.

@@ -177,7 +177,7 @@ final class Application
         });
         $this->router->add('GET','/api/v1/settings',function(){
             $u=$this->owner();$settings=$this->db->all('SELECT setting_key,value FROM application_settings WHERE user_id=?',[$u['id']]);
-            $this->json(['data'=>['profile'=>$u,'settings'=>$settings,'system'=>['version'=>'1.0.0','database'=>$this->db->isMysql()?'MariaDB / MySQL':'SQLite (vývoj)','status'=>'Připojeno']]]);
+            $this->json(['data'=>['profile'=>$u,'settings'=>$settings,'system'=>['version'=>Asset::version(),'database'=>$this->db->isMysql()?'MariaDB / MySQL':'SQLite (vývoj)','status'=>'Připojeno']]]);
         });
         $this->router->add('GET','/api/v1/queue',function(){$u=$this->owner();$this->json($this->queue->page((int)$u['id'],$_GET));});
         foreach(['tags','note_categories']as$kind) {

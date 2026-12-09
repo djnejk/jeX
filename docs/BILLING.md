@@ -1,8 +1,8 @@
-# Fakturace — aktuální kontrakt 0.16
+# Fakturace
 
-Peníze jsou celé nejmenší měnové jednotky v BIGINT (CZK haléře, EUR/USD centy), množství tisíciny, sazby a slevy bazické body. Žádné float výpočty. Decimal kontroluje rozsah před násobením. Základ se zaokrouhlí half-up po slevě, daň ze zaokrouhleného základu, doklad je součet řádků. Pro neplátce je DPH nulová. Podrobnosti a read-only audit 24 peněžních sloupců finální DB: [MONEY](MONEY.md).
+Peníze jsou celé nejmenší měnové jednotky v BIGINT (CZK haléře, EUR/USD centy), množství tisíciny, sazby a slevy bazické body. Žádné float výpočty. Decimal kontroluje rozsah před násobením. Základ se zaokrouhlí half-up po slevě, daň ze zaokrouhleného základu, doklad je součet řádků. Pro neplátce je DPH nulová. Částka 123,45 Kč se ukládá jako 12345. API hodnoty nad bezpečným rozsahem JavaScript integer přenáší jako celočíselný text; frontend je zobrazuje pomocí BigInt. Součty různých měn se neslučují.
 
-Koncept lze editovat s version, vystavenou fakturu nelze libovolně přepsat. Dodavatel/odběratel/platební údaje/řádky a kurz se při vystavení uzavřou do neměnného snapshotu. Číselná řada owner+year se zamyká v téže transakci, UNIQUE chrání číslo. PDF přes Dompdf nemá vzdálené zdroje, PHP ani JavaScript; je privátní s ověřovaným hashem. Platby, opravy a vratky původní PDF nemění. Neodkazované soubory uklízí dry-run/explicit apply údržba, viz MAINTENANCE.md.
+Koncept lze editovat s version, vystavenou fakturu nelze libovolně přepsat. Dodavatel/odběratel/platební údaje/řádky a kurz se při vystavení uzavřou do neměnného snapshotu. Číselná řada owner+year se zamyká v téže transakci, UNIQUE chrání číslo. PDF přes Dompdf nemá vzdálené zdroje, PHP ani JavaScript; je privátní s ověřovaným hashem. Platby, opravy a vratky původní PDF nemění. Neodkazované soubory uklízí dry-run/explicit apply údržba, viz [provoz](OPERATIONS.md#údržba).
 
 ## Měny a české DPH
 
@@ -16,18 +16,26 @@ POST /api/v1/invoices/{id}/correction přijímá reason, reason_date, volitelně
 
 Každá oprava má vlastní číslo, neměnný snapshot/PDF/hash a záporné částky. Parent invoice lock a řádkový ledger zabraňují přečerpání i při souběhu. Opakování stejného klíče vrátí stejný doklad; jiný payload se stejným klíčem odmítne. Daň vychází z kumulativně opraveného základu a původní sazby; poslední dočerpání vezme přesný původní zbytek včetně české daně. Nedochází k postupnému úniku zaokrouhlovacích haléřů.
 
-Částečná oprava ponechá invoice issued, úplné dočerpání přejde na void. corrected_minor je kladný součet snížení, effective_total_minor = původní total_minor − corrected_minor (u void nula). Původní snapshot a total_minor se nepřepočítávají. Zdrojové rezervace se uvolní až při úplné opravě. Migrace020 převede staré úplné opravy do ledgeru bez změny jejich archivů a zruší někdejší omezení jednoho OD na fakturu.
+Částečná oprava ponechá invoice issued, úplné dočerpání přejde na void. corrected_minor je kladný součet snížení, effective_total_minor = původní total_minor − corrected_minor (u void nula). Původní snapshot a total_minor se nepřepočítávají. Zdrojové rezervace se uvolní až při úplné opravě. Historické úplné opravy zůstávají platné a jejich archivní soubory se nemění.
 
-Detail obsahuje stránkované corrections/corrections_meta a correction_available. Konkrétní PDF: GET /api/v1/invoices/{id}/corrections/{item}/pdf; starší /correction/pdf vrací poslední OD. Klient má odpovídající portálový endpoint s kontrolou aktuálního oprávnění k originálu. Email enqueue ukládá konkrétní correction_id, takže pozdější oprava nezmění přílohu čekajícího emailu. Živé doručení je až provozní akceptace.
+Detail obsahuje stránkované corrections/corrections_meta a correction_available. Konkrétní PDF: GET /api/v1/invoices/{id}/corrections/{item}/pdf; starší /correction/pdf vrací poslední OD. Klient má odpovídající portálový endpoint s kontrolou aktuálního oprávnění k originálu. Email enqueue ukládá konkrétní correction_id, takže pozdější oprava nezmění přílohu čekajícího emailu.
 
 ## Platby a skutečné vratky
 
-Platby i vratky mají pozitivní částku, datum, metodu, poznámku a idempotency key. Chybný zápis se stornuje s důvodem, nemaže se. POST /api/v1/invoices/{id}/refunds eviduje již uskutečněné vrácení peněz a vyžaduje skutečný přeplatek; neprovádí bankovní převod. POST /refunds/{item}/reverse v detailu faktury stornuje chybný zápis. Vratka nesmí být v budoucnosti ani před vystavením faktury. Nelze stornovat platbu tak, aby po aktivních vratkách zůstalo záporné přijetí.
+Platby i vratky mají pozitivní částku, datum, metodu, poznámku a idempotency key. Chybný zápis se stornuje s důvodem, nemaže se. POST /api/v1/invoices/{id}/refunds eviduje již uskutečněné vrácení peněz a vyžaduje skutečný přeplatek; neprovádí bankovní převod. POST /api/v1/invoices/{id}/refunds/{item}/reverse stornuje chybný zápis. Vratka nesmí být v budoucnosti ani před vystavením faktury. Nelze stornovat platbu tak, aby po aktivních vratkách zůstalo záporné přijetí.
 
 paid_minor = aktivní platby − aktivní vratky. remaining_minor a overpaid_minor se odvozují z efektivní ceny a čistého přijetí. Přehledy owner/klient/zakázka mají refund_due_minor po měnách; i úplně opravená faktura zůstává v souhrnu, pokud drží nevrácené peníze klienta. Kalendář, dashboard a overdue procesory používají stejný efektivní zůstatek. Archiv faktury stále zobrazuje původní doklad, detail odděleně původní a aktuální částky.
 
-## Důkazy a hranice
+## Opakované služby
 
-InvoiceTest, InvoiceCorrectionTest, FinanceAdjustmentsTest, MoneyTest a finance-adjustments/corrections/billing E2E ověřují přesnost, přístupy, idempotenci, archivní PDF, klientské revokace a průchod UI. MariaDB integration ověřuje i souběžné opravy/vratky, legacy upgrade a šifrovanou obnovu. Nikdy nepoužívá finální DB. Vizuální proof: tools/test-finance-proof.php a tools/pdf-review.php (izolovaná SQLite/config.example); 3 nové jednostránkové doklady a všech 5 stran rozsáhlého PDF byly vykresleny Popplerem a prohlédnuty.
+Služba může vytvářet koncept, vystavenou fakturu nebo připomínku období. Automatické vystavení vyžaduje billing.auto_issue_enabled v privátní konfiguraci, povolení u služby a úplné fakturační údaje. Vystavení samo neposílá e-mail.
 
-Podklady k české dani v CZK a použití původního kurzu při opravě: [zákon235/2004, zejména §29 a §42](https://www.zakonyprolidi.cz/cs/2004-235), [e-Sbírka](https://e-sbirka.gov.cz/sb/2004/235?odkazId=214758685). Technické ověření nenahrazuje odbornou daňovou akceptaci dle REQ-17-045. Reverse-charge, zahraniční jurisdikce a další zvláštní režimy nejsou automatizované; QR je volitelné mimo toto vydání.
+Období se počítají z původní kotvy, takže měsíční služba od 31. ledna pokračuje koncem února a znovu 31. března. Každé období má unikátní záznam a snapshot ceny, měny, sazby a intervalu. Úprava služby nemění historii. Před změnou ceny či intervalu je potřeba zpracovat splatná období s původním nastavením.
+
+Pauzy používají interval [pause_start,resume_date). Období začínající během pauzy se přeskočí, poměrné ceny části období se nepočítají. Koncové datum omezuje začátek posledního období. Po chybě zůstává cursor na nevyřízeném období a další běh může pokračovat; ostatní služby nejsou chybou jedné služby trvale blokované.
+
+## Podporovaný rozsah
+
+Aplikace počítá české DPH v podporovaných měnách. Reverse-charge, zahraniční jurisdikce, další zvláštní daňové režimy ani kladné dodatečné opravné doklady nejsou automatizované. QR platba není součástí aktuálního rozhraní. Před použitím fakturace pro konkrétní podnikání ověřte její nastavení a režim se svým účetním.
+
+Podklady k dani v CZK a použití původního kurzu při opravě: [zákon235/2004, zejména §29 a §42](https://www.zakonyprolidi.cz/cs/2004-235), [e-Sbírka](https://e-sbirka.gov.cz/sb/2004/235?odkazId=214758685).

@@ -2,7 +2,7 @@ $ErrorActionPreference = 'Stop'
 $sourceRoot = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $proofRoot = Join-Path $sourceRoot ('storage/install-proof-' + [guid]::NewGuid().ToString('N').Substring(0,12))
 New-Item -ItemType Directory -Path $proofRoot | Out-Null
-foreach ($name in @('composer.json','composer.lock','config.example.php','src','bin','database','public','resources','templates')) {
+foreach ($name in @('VERSION','composer.json','composer.lock','config.example.php','src','bin','database','public','resources','templates')) {
     Copy-Item -LiteralPath (Join-Path $sourceRoot $name) -Destination $proofRoot -Recurse
 }
 New-Item -ItemType Directory -Path (Join-Path $proofRoot 'storage') | Out-Null

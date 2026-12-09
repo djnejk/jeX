@@ -1,54 +1,62 @@
-# Nasazení
+# Instalace a nasazení
 
-PHP 8.3+ FPM s pdo_mysql, mbstring, intl, sodium, curl, dom. MySQL 8+ nebo MariaDB 10.6+. composer install --no-dev --classmap-authoritative; soukromý config.php, production=true, platné HTTPS base_url, náhodný app key. DB uživatel s omezenými oprávněními, zvláštní migrátor pro DDL. Nikdy automaticky nemigrovat při HTTP.
+## Prostředí
 
-Nginx document root /var/www/jex/current/public. Ukázka deploy/nginx.conf. Konfigurace a storage mimo public. Zápis pouze storage a PHP session path. Před nasazením záloha, migrace v maintenance, health a smoke test, potom přepnutí symlinku release. Rollback kódu jen při zpětně kompatibilní DB, jinak obnova zálohy.
+Použijte 64bit PHP 8.3+ s PHP-FPM, Composer a MySQL 8+ nebo MariaDB 10.6+. Připojení vyžaduje pdo_mysql; knihovny dále používají mbstring, sodium, curl, dom, XML a ZIP s podporou AES256. Závislosti a dostupná rozšíření zkontrolujte příkazem `composer check-platform-reqs --no-dev`.
 
-Záloha: konzistentní mysqldump --single-transaction přes chráněný defaults-extra-file, storage/invoices a šifrovaná kopie config.php. Uložit mimo server, retence denní 14 / týdenní 8. Obnova do izolované DB a ověření počtů, FK a PDF hashů je povinná; dosud neověřeno. SMTP a WirePusher nastavovat pouze privátně; výchozí disabled.
+Aplikační adresář může být například /var/www/jex/current. Webový server musí zpřístupnit pouze jeho podadresář public/. Konfigurace, vendor, storage a databázové exporty zůstávají mimo document root.
 
-## Konkrétní konfigurační soubory
+## První instalace
 
-Nejprve zahrnout deploy/nginx-http.conf uvnitř globálního http bloku (log_format bez query tokenů), potom server blok deploy/nginx.conf. Doplňte skutečnou cestu k PHP-FPM socketu a TLS certifikáty. Dodaný port 80 blok je výchozí šablona, nikoliv potvrzené produkční HTTPS nasazení. Nginx -t a obnovu ze zálohy ověřit na odděleném stroji.
+```bash
+composer install --no-dev --no-interaction --classmap-authoritative
+php bin/console.php config:init
+```
 
-Záloha pomocí privátního defaults souboru (heslo nikdy v argumentu):
+V novém config.php nastavte:
 
-    mysqldump --defaults-extra-file=/etc/jex/backup.cnf --single-transaction --routines --triggers jex > /var/backups/jex/database.sql
+| Sekce | Nastavení |
+|---|---|
+| app | production=true, veřejné HTTPS base_url, náhodný key |
+| database | Vlastní host, port, databáze, uživatel a heslo |
+| owner | Přihlašovací jméno, e-mail a celé jméno hlavního účtu |
+| session | secure=true pro HTTPS |
+| billing | Neveřejný absolutní pdf_directory a případné povolení auto_issue_enabled |
+| smtp | Server, šifrování, odesílatel a přístupové údaje pro odchozí e-mail |
+| wirepusher | Device ID a povolení push kanálu |
 
-Chránit adresář 0700, nastavit umask 077, zašifrovat, kopírovat mimo server. Přidat config.php a aktuální privátní storage/invoices včetně generovaných PDF. Obnova: vytvořit novou izolovanou DB, import SQL, kopie privátního storage a config s přesměrovanou DB, composer install z locku, migrate/health a kontrola počtů/FK/hashů. Tento postup zatím nebyl prakticky proveden a není označen jako ověřený.
+config:init vygeneruje aplikační klíč a nepřepisuje existující soubor. Při přesunu instalace zachovejte původní klíč: používá se mimo jiné k dešifrování zpráv ve frontě. Přeneste také existující PDF archivy. Technické přístupy patří pouze do config.php, běžné fakturační údaje a preference lze spravovat v aplikaci.
 
-## Doplnění 0.4
+Nastavte config.php například na root:www s oprávněním 640. Uživatel PHP-FPM musí mít přístup ke čtení konfigurace a zápisu do storage a session adresáře. Kód aplikace nemusí být zapisovatelný webovým procesem.
 
-composer.lock nově zahrnuje Dompdf a sabre/vobject; po deploy provést composer install z locku. Privátní storage musí umožnit PHP zápis pro pdf-cache a archiv invoices, nikdy nezpřístupňovat jako alias Nginx. Při záloze už zálohovat také vystavené PDF, nikoli pouze DB/config. Před obnovou ověřit uložené SHA-256 vůči souborům. Rotace app.key může znepřístupnit staré queue payloady a mění namespace ICS UID; není běžnou změnou nastavení. nginx-http.conf nyní rediguje i token v cestě feedu. Konfigurace nebyla na skutečném Linux serveru otestována.
+```bash
+php bin/console.php migrate
+php bin/console.php user:seed
+php bin/console.php system:health-check
+```
 
+Seeder čte heslo ze standardního vstupu. Existující účet zachová; jeho heslo lze změnit pomocí `php bin/console.php user:password`. Produkční heslo musí mít alespoň 14 znaků a nejvýše 72 bajtů. `--development` vytváří dočasný vývojový účet a v produkci je zakázané.
 
-## Aktualizace 0.5
+## Nginx a HTTPS
 
-Nasadit kód společně s migrate (009–011), nikdy neměnit checksumy starších souborů. Přidat reminders:process každou minutu, tasks:check-overdue každých 5 minut a invoices:check-overdue hodinově podle CRON.md. SMTP/push se touto aktualizací nezapínají. Backoffice nastavení kanálů nepřepisuje credentials/config. Crontab na cílovém serveru dosud nebyl nástroji instalován ani provozně ověřen.
+Výchozí soubory jsou v deploy/:
 
-## Aktualizace 0.6
+- nginx-http.conf vložte do globálního http bloku. Definuje formát logu bez query tokenů a rediguje cestu ICS feedu.
+- nginx.conf je šablona webu. Upravte doménu, document root a skutečný PHP-FPM socket. Doplňte HTTPS a přesměrování HTTP podle svého serveru.
 
-Nasadit migraci 012 spolu s kódem; existující účty získají onboarding_status=active. Pozvánky lze použít link režimem bez SMTP. Email režim vyžaduje privátní SMTP enabled a queue:work, nikoliv další cron. Změna automaticky nezapíná skutečné doručování. Ověřit veřejné HTTPS base_url před email pozvánkami, jinak by link směřoval na vývojový localhost.
+Povolujte provádění pouze public/index.php. Ostatní PHP a skryté soubory blokujte. Request body je omezené na 256 KiB. Po změně ověřte `nginx -t` a teprve poté načtěte konfiguraci. V panelových instalacích se cesta k PHP může lišit od systémového příkazu php; použijte stejnou verzi pro Composer, FPM i cron.
 
-## Aktualizace 0.7
+## Automatické úlohy a kontrola
 
-Vyžaduje 64bit PHP a migraci 013. Po migraci lze read-only spustit php tools/audit-money.php; nevypisuje hodnoty/credentials. Oprava výpočtu nezmění vydané doklady; starší zdrojovou položku s odlišným součtem je před převodem třeba znovu uložit a ověřit. API *_minor nad JS safe integer je text celých číslic. Cron/SMTP konfigurace se touto verzí nemění.
+Nainstalujte [cron](CRON.md) pod aplikačním uživatelem. queue:work odesílá skutečné čekající zprávy podle konfigurace; před aktivací nastavte správné base_url, příjemce a kanály.
 
-## Aktualizace 0.8
+Po instalaci ověřte přihlášení, načtení statických souborů, odmítnutí nepřihlášeného API a nedostupnost config.php, .git a storage přes web. Zkontrolujte přístup PHP ke storage, historii cronů a zkušební doručení nakonfigurovaných kanálů.
 
-Migrace 014 a volitelný system:monitor každých 5 min, owner musí explicitně povolit dohled. Konkrétní plán/tolerance viz CRON.md/OPERATIONS.md. Nezaměňovat UI opt-in za instalaci scheduleru. Vnější dohled/zálohy/restore/MariaDB concurrency nadále neověřené. Odhad 80 % rozsahu není produkční akceptace.
+## Aktualizace
 
-## Aktualizace 0.9
+1. Vytvořte [zálohu](OPERATIONS.md#zálohy-a-obnova) databáze, konfigurace a PDF.
+2. Aktualizujte kód a spusťte Composer install se stejnými parametry jako při instalaci. Tím se obnoví i autoritativní classmap pro nové třídy.
+3. Podle změn vydání spusťte migrate v režimu údržby. Migrace se nespouštějí automaticky během HTTP.
+4. Zkontrolujte health, přihlášení, dokumenty a běhy na pozadí; podle konfigurace serveru obnovte PHP OPcache.
 
-Aplikovat indexovou migraci 015 se zachováním všech starších checksumů. Nové dashboard/forecast čtení nemění finanční data ani cursor. Žádné nové transport/cron povolení. Cílová MariaDB performance/concurrency akceptace a serverový deployment nadále otevřené.
-
-## Upcoming 0.11
-
-Bez nové migrace. Přidat oba hodinové upcoming příkazy podle CRON.md; opt-in dohled je kontroluje s tolerancí 3 h, proto aktualizovat scheduler společně s kódem. Skutečná instalace zde neprovedena. Default nové události jen inbox, externí kanály vyžadují souhlas a konfiguraci. Žádné skutečné odesílání nebylo testováno.
-
-## Aktuální předání 0.15
-
-Nasazení uživatel výslovně odložil; serverové kroky výše jsou runbook. Migrace001–019, 64bit PHP>=8.3, PDO MySQL, mbstring, sodium, curl, zip s AES a závislosti Composeru. Composer nyní kontroluje curl/zip. Nginx předává Authorization do FPM pro API bearer a zveřejňuje pouze public. Technické přístupy zůstávají v config.php.
-
-Ověřený bezpečný zálohovací/restore postup viz BACKUP.md (prakticky SQLite i lokální MariaDB). Starší ruční mysqldump postup výše je alternativní runbook, jehož skutečná produkční obnova nebyla provedena. Při přesunu ponechat app.key pro dešifrování fronty a archivní soubory; nejdříve ověřit izolovanou obnovu a pak plánovaně přepnout konfiguraci. Rollback kódu jen při kompatibilním schématu; automatický down historických finančních migrací se nedělá. Před destruktivní obnovou skutečného cíle dohodnout odstávku a konkrétní postup.
-
-Čistá lokální instalace no-dev byla prakticky ověřena tools/test-clean-install.ps1 v novém adresáři/SQLite. To nenahrazuje cílový Linux smoke, nastavení scheduleru, HTTPS, DB TLS, SMTP/telefonní doručení a odbornou daňovou akceptaci před produkcí.
+Rollback kódu je možný pouze při kompatibilním schématu. Obnovu databáze nejprve ověřujte v odděleném cíli, nikdy přímo přes aktivní instalaci.
