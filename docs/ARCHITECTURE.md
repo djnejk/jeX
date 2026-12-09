@@ -1,49 +1,21 @@
-# Architektura
+# Architektura vývojové kostry
 
-jeX je modulární monolit v PHP s JSON API a rozhraním v HTML, CSS a JavaScriptu. Nevyžaduje frontendový build ani aplikační framework. Webové požadavky vstupují přes public/index.php, příkazy na pozadí přes bin/console.php.
+Větev dev zachovává přihlášení a vizuální rozvržení jeX. Jednotlivé moduly jsou odstraněné a budou vznikat znovu. Referenční implementace je dostupná ve větvi main.
 
-## Struktura
+## Aktivní části
 
-| Adresář | Účel |
-|---|---|
-| public/ | Jediný veřejný adresář, vstupní PHP soubor a statické soubory |
-| src/Core/ | HTTP, směrování, databáze, validace, audit a provozní služby |
-| src/Auth/ | Přihlášení, profily, relace a API tokeny |
-| src/Workspace/ | Projekty, úkoly, poznámky, klienti a ARES |
-| src/Billing/ | Faktury, platby, opravy, vratky a opakované služby |
-| src/Portal/ | Klientský portál, oprávnění, pozvánky a komunikace |
-| src/Calendar/ | Kalendář a export ICS |
-| src/Notifications/ | Připomínky, fronta a odchozí transporty |
-| templates/, resources/ | HTML šablony a sdílené texty |
-| database/migrations/ | Verzované změny databáze |
-| storage/ | Neveřejné PDF, logy, zámky a pracovní soubory |
-| tests/, tools/ | Testy a vývojové nástroje |
+- public/index.php a Core/Application zpracovávají bezpečné HTTP požadavky, přihlášení, odhlášení a dvanáct prázdných stránek.
+- Auth/AuthService spravuje přihlášení vlastníka, session a CLI nastavení hesla.
+- Core obsahuje databázový adaptér, router, migrátor, validaci, rate limit, logování a základní časové/stránkovací nástroje.
+- templates/layout.php vykresluje společné rozvržení. Každá položka navigace má vlastní URL, aktivní stav a del. Hlavní obsah je skutečně prázdný.
+- public/assets/app.js obsluhuje pouze mobilní navigaci, vzhled a datum v hlavičce. Nevolá žádné modulové API.
 
-## HTTP a doménová logika
+Modulové PHP služby, route traity a frontendové skripty nejsou v této větvi přítomné. Nejsou registrované staré API endpointy ani CLI pracovní příkazy. Odstraněné části se nevracejí jen kvůli existujícím databázovým tabulkám.
 
-Application a route traity zpracovávají HTTP vstupy a odpovědi. Služby provádějí validaci, autorizaci a doménové operace; repository používají parametrizované PDO dotazy. Stejné služby využívá web i CLI. Stránkování omezuje velikost odpovědí a řazení používá whitelist sloupců.
+## Data a migrace
 
-Backoffice patří vlastníkovi účtu. Portál poskytuje samostatné datové projekce podle klienta, grantu a viditelnosti položek. Oprávnění se kontrolují před výběrem a stránkováním dat, ne až při vykreslování.
+Existující migrace se zachovávají beze změny. Umožňují použít stávající účet a ponechat původní data bez zásahu; nové funkce nad nimi zatím nejsou přístupné. Slovník v DATABASE.md dokumentuje toto zachované schéma, nikoli nabídku funkcí větve dev.
 
-## Datové principy
+## Verze a styly
 
-Produkční databáze používá MySQL/MariaDB, InnoDB a utf8mb4. SQLite slouží pro testy a lokální vývoj. Projekty sdílejí jeden model s typem personal/school/order; úkoly a poznámky se propojují kontextovými cizími klíči.
-
-- Časové okamžiky se ukládají v UTC, celodenní termíny jako DATE. Uživatelské časy se převádějí z Europe/Prague.
-- Aktualizace používají version pro detekci souběžných změn. Finanční operace navíc využívají transakce, řádkové zámky a unikátní klíče.
-- Peníze jsou celé minor units v BIGINT. Sazby a slevy jsou bazické body, množství tisíciny a kurz miliontiny. Podrobnosti jsou v [BILLING](BILLING.md).
-- Vystavený doklad uzavírá snapshot údajů a vlastní PDF s kontrolním součtem. Následující změny adresáře, platby ani opravy archiv nepřepisují.
-
-Přehled sloupců a vazeb je v [databázovém slovníku](DATABASE.md). Migrace se spouštějí výslovně přes CLI a chrání je databázový zámek a byte checksum; aplikované soubory se neupravují.
-
-## Události a integrace
-
-Vznik doménové události a související inbox/outbox jsou součástí transakce. Fronta uchovává šifrovaný payload; worker rezervuje úlohy s lease, opakuje dočasné chyby a před doručením ověřuje aktuální kontext. SMTP a WirePusher se nevolají během běžného webového požadavku.
-
-ARES používá serverový HTTPS lookup na pevné adrese, s timeoutem, ověřením IČO a limitem požadavků. Pouze předvyplňuje formulář. Kalendář používá sabre/vobject pro ICS; PDF generuje Dompdf a Markdown zpracovává CommonMark s vypnutým nebezpečným HTML.
-
-Brandové podklady jsou v public/assets/brand. Hlavní logo a favicon mají samostatné exporty; název aplikace se nastavuje v config.php.
-
-## Verze aplikace
-
-Soubor VERSION obsahuje číslo vydání. Patička, systémový přehled a URL CSS/JavaScriptu používají tuto hodnotu společně. Například app.js?v=1.0.0 umožní prohlížeči odlišit soubory nového vydání od dříve uložených. Při dalším vydání měnícím tyto soubory je potřeba zvýšit verzi; samotný deploy stejné verze cache nerozliší.
+VERSION označuje vývojovou verzi. CSS a JavaScript dostávají tuto hodnotu v URL; po další změně statických souborů je potřeba aktualizovat verzi nebo při lokálním vývoji vynutit obnovení cache. Základní styly a brandové podklady zůstávají dostupné pro nové rozhraní.

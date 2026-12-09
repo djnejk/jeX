@@ -15,7 +15,7 @@ try {
     if ($LASTEXITCODE -ne 0) { throw 'Platform requirements failed.' }
     & php bin/console.php config:init
     if ($LASTEXITCODE -ne 0) { throw 'Configuration init failed.' }
-    & php -r '$c=require "config.php";$c["database"]=["driver"=>"sqlite","sqlite_path"=>getcwd()."/storage/install.sqlite"];$c["app"]["base_url"]="http://127.0.0.1:3002";$c["billing"]["pdf_directory"]=getcwd()."/storage/invoices";file_put_contents("config.php","<?php\nreturn ".var_export($c,true).";\n");'
+    & php -r '$c=require "config.php";$c["database"]=["driver"=>"sqlite","sqlite_path"=>getcwd()."/storage/install.sqlite"];$c["app"]["base_url"]="http://127.0.0.1:3002";file_put_contents("config.php","<?php\nreturn ".var_export($c,true).";\n");'
     if ($LASTEXITCODE -ne 0) { throw 'Isolated configuration failed.' }
     & php bin/console.php migrate
     if ($LASTEXITCODE -ne 0) { throw 'Clean migrations failed.' }
@@ -45,8 +45,8 @@ try {
         if ($broken.StatusCode -ne 500 -or ([regex]::Matches($broken.Content,'<!doctype','IgnoreCase')).Count -ne 1 -or !$broken.Content.Contains('href="/assets/app.css"') -or $broken.Content.Contains('href="<!doctype')) { throw 'Error renderer leaked partial HTML.' }
     } finally { [IO.File]::WriteAllBytes($versionPath,$versionBytes) }
     $api=Invoke-WebRequest -Uri 'http://127.0.0.1:3002/api/v1/tasks' -SkipHttpErrorCheck
-    if ($api.StatusCode -ne 401) { throw 'Fresh anonymous API guard failed.' }
-    Write-Output 'Clean installation passed: production dependencies, new isolated SQLite, migrations twice, seed, health, HTTP login and anonymous API guard.'
+    if ($api.StatusCode -ne 404) { throw 'Removed module endpoint is still available.' }
+    Write-Output 'Clean installation passed: production dependencies, new isolated SQLite, migrations twice, seed, health, HTTP login and removed API endpoint guard.'
     Write-Output ('Proof directory: ' + $proofRoot)
 } finally {
     if($webProcess -and !$webProcess.HasExited) { Stop-Process -Id $webProcess.Id }

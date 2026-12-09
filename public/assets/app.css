@@ -36,3 +36,8 @@ html[data-theme=dark]{color-scheme:dark;--bg:#18191f;--panel:#202127;--sidebar:#
 .icon{display:inline-block;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle;flex-shrink:0}.nav-icon .icon{width:20px;height:20px}
 
 html[data-theme=dark] .button.primary{color:#181324}html[data-theme=dark] .nav-item.active{background:var(--accent-soft)}
+
+/* Blank dev shell: only the layout and navigation are active. */
+.sidebar{overflow-y:auto}.nav-item del{text-decoration-thickness:1px}#content:empty{min-height:calc(100vh - 180px)}
+
+.search-trigger:disabled,.capture-button:disabled{cursor:default}

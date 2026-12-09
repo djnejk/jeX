@@ -1,12 +1,15 @@
-# Pravidla pro vývoj
+# Pravidla pro vývoj větve dev
 
-- PHP 8.3+, strict_types, Composer PSR-4 a PDO prepared statements. HTTP vstupní bod je public/index.php; doménová logika patří do služeb.
-- Rozhraní je české, identifikátory v kódu anglické. Aplikační časové pásmo je Europe/Prague, uložené časové okamžiky jsou UTC.
-- Ceny ukládat jako celé nejmenší měnové jednotky v BIGINT. Používat Decimal/InvoiceLine a integer half-up, nikdy float nebo DECIMAL pro peněžní částky. Vystavené snapshoty a PDF jsou neměnné; pravidla jsou v docs/BILLING.md.
-- Produkční databáze je MySQL/MariaDB. Aplikované migrace neměnit: kontrolní součet vychází z přesných bytů souboru a .gitattributes u nich zakazuje převod řádkování. Nové změny schématu přidávat další migrací.
-- Oprávnění a validaci kontrolovat na serveru. Session mutace vyžadují CSRF. U sdílení, portálu a odchozích zpráv zachovat kontrolu aktuálního přístupu.
-- config.php, zadání.txt, storage, přístupové údaje a exporty databází nepatří do Gitu ani do logů. Veřejné příklady musí používat syntetická data. Před publikací spustit node tools/check-secrets.mjs --staged.
-- Automatické testy používají izolovanou SQLite nebo lokální MariaDB, nikdy produkční konfiguraci či data. Síťové transporty v testech nahrazovat fixture/mockem. Worker nad skutečnou databází může odesílat reálné zprávy.
-- Pro změny spouštět relevantní testy a aktualizovat příslušný veřejný návod. Dokumentace popisuje aktuální chování; nepatří do ní pracovní deníky, konverzace, procentní odhady ani generované akceptační matice.
+Tato větev záměrně obsahuje prázdnou kostru. Původní aplikace je ve větvi main. Nevracet staré funkce automaticky; jednotlivé sekce implementovat až podle konkrétního pokynu uživatele. Neimplementované sekce mají prázdný main a přeškrtnuté menu přes del.
 
-Podklady: docs/ARCHITECTURE.md, docs/SECURITY.md a docs/TESTING.md. V repozitáři nejsou instalační údaje konkrétního serveru.
+- Pouze lokální commity. Nepushovat, nevytvářet vydání a nenasazovat bez nového výslovného pokynu.
+- PHP 8.3+, strict_types, Composer PSR-4 a PDO prepared statements. HTTP vstup je public/index.php, CLI bin/console.php.
+- Rozhraní je české, identifikátory anglické. Časové pásmo Europe/Prague, uložené časové okamžiky UTC.
+- Zachovat autorizaci, CSRF, bezpečné relace a logování bez tajemství. Nové moduly nesmějí obcházet přihlášení vlastníka.
+- Při budoucí implementaci financí používat pouze celé minor units v BIGINT, přesné vstupy a integer half-up. Vystavené archivní dokumenty nikdy nepřepisovat.
+- Aplikované migrace neměnit; jejich checksum vychází z přesných bytů. V této přípravné fázi nemazat ani nemigrovat produkční data. Soukromý config.php a storage zachovat.
+- Automatické testy mají vlastní SQLite nebo lokální sandbox. Nikdy nesmějí číst skutečný config.php, používat produkční data nebo odesílat reálné zprávy.
+- config.php, zadání.txt, storage, přístupové údaje a exporty nepatří do Gitu ani logů. Před commitem použít node tools/check-secrets.mjs --staged.
+- Aktualizovat příslušný veřejný návod podle skutečného aktuálního chování. Neudržovat procentní matice a pracovní deníky.
+
+Podklady: docs/ARCHITECTURE.md, docs/SECURITY.md a docs/TESTING.md.

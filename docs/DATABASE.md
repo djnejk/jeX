@@ -1,5 +1,7 @@
 # Databáze
 
+Toto je zachované schéma původní aplikace. Ve větvi dev je aktivní pouze přihlašovací a session základ; přítomnost tabulek neznamená implementované funkce. Existující data ani aplikované migrace se v této fázi nemažou.
+
 Vygenerováno ze všech verzovaných migrací do izolované DB. Produkční číselné FK jsou BIGINT UNSIGNED, PK AUTO_INCREMENT; všechny produkční tabulky InnoDB utf8mb4. SQLite je pouze testovací dialekt. Přesná definice a indexy viz database/migrations.
 
 ## activity_logs

@@ -6,14 +6,11 @@ use App\Core\{Database,HttpError,Validator};
 
 final class AuthService
 {
-    private bool $bearerAuthenticated=false;
-    private bool $bearerResolved=false;
-    private ?array $bearerUser=null;
     public function __construct(private Database $db, private array $config) {}
     public function seed(string $password): int
     {
         $existing = $this->db->one("SELECT id FROM users WHERE role='owner' ORDER BY id LIMIT 1");
-        if ($existing) { $this->ensureCategories((int)$existing['id']); return (int)$existing['id']; }
+        if ($existing) return (int)$existing['id'];
         if(strlen($password)>72||str_contains($password,"\0"))throw new \RuntimeException('Password exceeds the supported length.');
         if ($this->config['app']['production'] && mb_strlen($password) < 14) throw new \RuntimeException('Production requires a password of at least 14 characters.');
         $identity=$this->config['owner']??['username'=>'admin','email'=>'owner@example.com','full_name'=>'Správce aplikace'];
@@ -21,14 +18,7 @@ final class AuthService
         if(!preg_match('/\A[a-zA-Z0-9._-]{3,80}\z/D',$username)||!filter_var($email,FILTER_VALIDATE_EMAIL))throw new \RuntimeException('Configure a valid owner username and email before seeding.');
         $this->db->run('INSERT INTO users (username,email,full_name,password_hash,role,must_change_password,created_at) VALUES (?,?,?,?,?,?,?)', [$username,$email,$name,password_hash($password,PASSWORD_DEFAULT),'owner',mb_strlen($password)<14 ? 1:0,Database::now()]);
         $id = (int)$this->db->pdo->lastInsertId();
-        $this->ensureCategories($id);
         return $id;
-    }
-    public function ensureCategories(int $id): void
-    {
-        if (!$this->db->one('SELECT id FROM note_categories WHERE owner_id=? AND system_key=?',[$id,'quick'])) {
-            $this->db->run('INSERT INTO note_categories (owner_id,title,system_key) VALUES (?,?,?)',[$id,'Rychlá myšlenka','quick']);
-        }
     }
     public function attempt(string $identifier, string $password, string $ip): array
     {
@@ -66,15 +56,9 @@ final class AuthService
     }
     public function current(): ?array
     {
-        $header=$_SERVER['HTTP_AUTHORIZATION']??$_SERVER['REDIRECT_HTTP_AUTHORIZATION']??'';$path=parse_url($_SERVER['REQUEST_URI']??'',PHP_URL_PATH)?:'';
-        if(str_starts_with($path,'/api/v1/')&&strncasecmp($header,'Bearer ',7)===0){
-            if(!$this->bearerResolved){$this->bearerResolved=true;if(!$this->config['app']['production']||($_SERVER['HTTPS']??'')==='on'||(int)($_SERVER['SERVER_PORT']??0)===443)$this->bearerUser=(new ApiTokenService($this->db))->resolve(substr($header,7));$this->bearerAuthenticated=$this->bearerUser!==null;}
-            return $this->bearerUser;
-        }
         if (empty($_SESSION['user_id'])) return null;
         return $this->db->one('SELECT u.id,u.username,u.email,u.full_name,u.role,u.must_change_password FROM users u JOIN user_sessions s ON s.user_id=u.id AND s.session_version=u.session_version WHERE s.id=? AND s.expires_at>? AND u.active=1',[hash('sha256',session_id()),Database::now()]);
     }
-    public function bearerAuthenticated():bool{return $this->bearerAuthenticated;}
     public function logout(): void
     {
         $this->db->run('DELETE FROM user_sessions WHERE id=?',[hash('sha256',session_id())]);
