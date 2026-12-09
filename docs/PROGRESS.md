@@ -212,3 +212,13 @@ Na žádost uživatele připraven commit a tag v1.0.0. Z veřejného kódu, test
 Rozšířený secret scan kontroluje skutečné hodnoty z privátní konfigurace bez jejich vypisování, běžné credential patterny i zakázané artefakty; --staged navíc kontroluje přesný Git index. config.php, zadání.txt, storage, databáze, logy, vendor a node_modules nejsou součástí commitu. .gitattributes zachovává přesné byty aplikovaných migrací, protože jejich checksumy nesmí změnit konverze CRLF/LF. Žádné skutečné odesílání/deploy ani změna finálních dat.
 
 Release kontroly po anonymizaci:160 PHP/1101 assertions, MariaDB19 a čistá instalace s20 migracemi prošly. Uvedené logy a skutečné lokální cesty zůstávají pouze v ignorovaném storage. Identita Git autora pro zveřejnění používá noreply adresu.
+
+## Načtení klienta z ARES — po vydání1.0.0
+
+Na výslovnou žádost uživatele přidáno tlačítko Načíst z ARES v editoru nového i existujícího klienta. Název/sídlo/DIČ se předvyplní podle normalizovaného a checksumem ověřeného IČO. Uložení zůstává standardní operace klienta s version; kontakty, typ a vat_payer se nepřepisují. Neaktuální odpověď po změně IČO nebo editoru se nepoužije, během načítání nelze uložit neúplný stav.
+
+Owner-only POST /api/v1/clients/ares se session CSRF/bearer,20/min rate limit, pevnou URL oficiálního ARES a12s timeout. TLS a hostname se ověřují, redirecty vypnuté.404/422/502/503 jsou bezpečné české chyby, upstream těla/exception se uživateli nevypisují. Žádný nový klíč, balíček ani migrace. Při deployi je potřeba aktualizovat Composer autoload kvůli classmap-authoritative. Nasazení provede uživatel; server se touto změnou neupravuje.
+
+AresTest13/32 assertions (vstup/network/owner/chyby/adresy/nesouhlasná identita), cílené ares E2E2/2 včetně uložení a následné editace, kontaktů/DPH, stale guard, CSRF/role a axe/mobile prošly. Kompletní PHP173/1133 assertions prošlo. Samostatný skutečný read-only dotaz do ARES na veřejný státní subjekt potvrdil normalizaci/adresní mapování; automatické testy mají syntetický HttpClient a pouze izolovanou SQLite. Skutečné údaje subjektu se nikam neukládaly.
+
+Závěrečná regrese ARES: celá Chromium sada31/31 (2,2min), včetně stávajících modulů; syntax kontrola změněných PHP/JS a všech1520 REQ cest/ID prošla. Žádné rozbité místní Markdown odkazy. Přesný Git index kontrolován proti privátním hodnotám a credential patternům bez nálezu. Žádné změny konfigurace/serveru/finální DB, žádná skutečná notifikace.

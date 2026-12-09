@@ -20,7 +20,7 @@ final class Application
     private Router $router;
     private QueueService $queue;
     private string $requestId;
-    public function __construct(private array $config,private string $root)
+    public function __construct(private array $config,private string $root,private ?\App\Notifications\HttpClient $aresHttp=null)
     {
         $this->requestId=bin2hex(random_bytes(8));
     }
@@ -144,6 +144,12 @@ final class Application
         $this->router->add('GET','/api/v1/settings/tokens',function(){$u=$this->owner();$this->json((new \App\Auth\ApiTokenService($this->db))->list($_GET,$u));});
         $this->router->add('POST','/api/v1/settings/tokens',function(){$u=$this->owner();$this->json(['data'=>(new \App\Auth\ApiTokenService($this->db))->issue($this->input(),$u)],201);});
         $this->router->add('DELETE','/api/v1/settings/tokens/{id}',function($p){$u=$this->owner();$this->input();(new \App\Auth\ApiTokenService($this->db))->revoke((int)$p['id'],$u);$this->json(['data'=>['revoked'=>true]]);});
+        $this->router->add('POST','/api/v1/clients/ares',function(){
+            $user=$this->owner();$input=$this->input();
+            (new RateLimiter($this->db,$this->config['app']['key']))->hit('ares:'.$user['id'],20,60);
+            $service=$this->aresHttp?new \App\Workspace\AresService($this->aresHttp):new \App\Workspace\AresService();
+            $this->json(['data'=>$service->lookup($input['company_id']??null,$user)]);
+        });
         $this->router->add('GET','/api/v1/clients/{id}/overview',function($p){$this->json(['data'=>(new \App\Workspace\ClientOverviewService($this->db))->get((int)$p['id'],$_GET,$this->owner())]);});
         $this->router->add('GET','/api/v1/history',function(){$this->json((new AuditService($this->db))->list($_GET,$this->owner()));});
         $this->router->add('GET','/api/v1/dashboard',function(){$this->json(['data'=>(new \App\Workspace\DashboardService($this->db))->snapshot($this->owner())]);});

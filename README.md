@@ -98,3 +98,5 @@ Verze 0.13 rozšiřuje [pracovní seznamy](docs/COLLECTIONS.md) o řazení, volb
 Zálohy a izolovaná obnova: [BACKUP](docs/BACKUP.md); údržba: [MAINTENANCE](docs/MAINTENANCE.md); bezpečný WirePusher TLS check: [WIREPUSHER](docs/WIREPUSHER.md). Produkční závislosti vyžadují i ext-curl a ext-zip s AES256. Testy nikdy nespouštějte s finálním config.php ani na finálních doménových datech.
 
 Veřejné vydání: **1.0.0**, git tag `v1.0.0`. Repozitář obsahuje pouze ukázkovou konfiguraci a syntetická testovací data; vlastní nastavení patří do ignorovaného config.php. Před produkčním seedem nastavte vlastní owner identitu a silné heslo.
+
+Klientský formulář nabízí **Načíst z ARES** podle IČO: doplní název, sídlo a DIČ před uložením. Kontakty a plátcovství zůstávají ruční; podrobnosti a API viz [API](docs/API.md#načtení-klienta-z-ares). Bez DB migrace nebo nového API klíče, při aktualizaci obnovte Composer autoload pomocí instalačního příkazu.

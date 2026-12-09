@@ -184,3 +184,11 @@ GET /api/v1/lookups/{projects|tasks|notes|subjects|study_periods|clients|tags|no
 - GET history přidává entity_id. Detail každé pracovní entity odkazuje na filtrovanou celou historii.
 - GET invoices: sort=created|number|issue_date|due_date|total_minor, direction=asc|desc, stabilní ID tie-break, validace stránky a clamp. Dosavadní filtry zachovány.
 - Projekty přijímají summary(max500) a icon z whitelistu projects/orders/school/tasks/notes/calendar/settings. Klienti vat_payer=0|1; DIČ samotné nezapíná plátcovství. Migrace019.
+
+## Načtení klienta z ARES
+
+POST /api/v1/clients/ares, owner session/bearer (session vyžaduje CSRF), JSON {"company_id":"6947"}. Server doplní úvodní nuly na8 číslic a ověří kontrolní číslici. Limit20 požadavků za minutu a ownera. Vrací data: company_id/title/vat_id/street/city/postal_code/country; nejde o uložení klienta. Chybějící údaje jsou prázdné, stav vat_payer ani kontakty se neodvozují. Uložení zůstává standardní POST/PATCH klienta s kontrolou verze.
+
+422 neplatné IČO,404 subjekt nenalezen,429 rate limit,502 neplatná/nesouhlasná odpověď,503 výpadek/timeout upstreamu. Přístup klienta403, anonymní401, chybná session CSRF419. URL upstreamu je pevná HTTPS, bez redirectů a bez uživatelsky zadaných adres. Uživateli se nevypisují raw síťové chyby ani upstream tělo.
+
+Zdroj: [oficiální katalog veřejných služeb ARES, Ministerstvo financí](https://www.mfcr.cz/assets/attachments/2024-02-16_ARES-Technical-documentation-Catalog-of-public-services.pdf). API nevyžaduje nový klíč v privátní konfiguraci. Do ARES odchází pouze vyhledávané IČO. Interní automatizované testy mají syntetický HttpClient fixture; skutečné údaje subjektů se do testovací databáze nekopírují.

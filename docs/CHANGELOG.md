@@ -1,5 +1,9 @@
 # Změny
 
+## Po vydání 1.0.0
+
+- Klientský formulář: tlačítko Načíst z ARES podle IČO pro nový i existující záznam. Doplnění názvu/sídla/DIČ, checksum, ochrana před zastaralou odpovědí a bezpečné chyby. Owner-only serverový proxy s CSRF/rate limit a ověřeným TLS. Bez databázové migrace; při deployi znovu vytvořit Composer autoload.
+
 ## 1.0.0 — 9. 12. 2026
 
 První veřejné vydání jeX by DjDevs.eu. Dokončený lokální funkční rozsah včetně přesných haléřů, FX, částečných oprav a vratek. Veřejná konfigurace, seeder, dokumentace a testy používají neutrální identity; soukromé soubory a artefakty jsou ignorované. Konfigurovatelný owner se zachováním existujícího účtu. Nové ověření soukromých hodnot přímo v Git indexu a ochrana bytů migrací před změnou řádkování. Nasazení a živá provozní akceptace následují samostatně.

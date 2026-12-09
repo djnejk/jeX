@@ -116,6 +116,9 @@ async function openEditor(table,row={},options={}){
  await hydrateReferences([defaults],schema);
  let fields=options.quick?{description:schema.fields.description}:schema.fields;
  $('#editor-fields').innerHTML=Object.entries(fields).map(([k,f])=>fieldHtml(k,f,defaults[k])).join('');
+ if(table==='clients'){
+  const field=$('[data-field=company_id]');field.insertAdjacentHTML('afterend','<div class="wide"><button type="button" class="button" data-action="ares-lookup">Načíst z ARES</button><p class="small muted" id="ares-status" role="status" aria-live="polite">Zadejte IČO a načtěte název, sídlo a DIČ. Údaje zkontrolujte a klienta uložte.</p></div>');
+ }
  if(table==='tasks'&&!row.id)$('#editor-fields').insertAdjacentHTML('beforeend','<div class="full-width"><label class="checkbox-label"><input type="checkbox" name="apply_default_reminders" checked> Použít výchozí připomínky z nastavení</label></div>');
  if(table==='notes'&&!options.quick){const area=$('[data-field=description]');area.insertAdjacentHTML('beforeend','<div class="markdown-toolbar"><button type="button" class="button" data-action="markdown" data-format="bold">Tučně</button><button type="button" class="button" data-action="markdown" data-format="italic">Kurzíva</button><button type="button" class="button" data-action="markdown" data-format="heading">Nadpis</button><button type="button" class="button" data-action="markdown" data-format="list">Seznam</button><small class="muted">Podporuje Markdown</small></div>');}
  attachReferenceLookups($('#editor-fields'),schema);
@@ -124,7 +127,7 @@ async function openEditor(table,row={},options={}){
  const type=$('#field-type');if(table==='projects'&&type){const update=()=>{for(const key of ['client_id','subject_id']){const el=$(`[data-field=${key}]`);el.hidden=key==='client_id'?type.value!=='order':type.value!=='school';if(el.closest('.lookup-field'))el.closest('.lookup-field').hidden=el.hidden;if(el.hidden)$('select',el).value='';}};type.addEventListener('change',update);update();}
 }
 async function submitEditor(e){
- e.preventDefault();const {table,row,options}=editorState;const button=$('#save-button');button.disabled=true;$('#form-error').hidden=true;
+ e.preventDefault();if(editorState?.aresLoading)return;const {table,row,options}=editorState;const button=$('#save-button');button.disabled=true;$('#form-error').hidden=true;
  const values=Object.fromEntries(new FormData(e.target));
  for(const [k,f]of Object.entries(boot.schema[table].fields))if(f.type==='checkbox')values[k]=$(`[name=${k}]`,e.target)?.checked?1:0;
  if(table==='tasks'&&!row.id)values.apply_default_reminders=(e.target.elements.apply_default_reminders?.checked??true)?1:0;
@@ -156,11 +159,25 @@ async function refresh(){
  if(id){await detail(table,id);document.dispatchEvent(new CustomEvent('workspace-render',{detail:{table,id:Number(id)}}));return;}return collection(table);
 }
 function showError(error){content.innerHTML=`<div class="alert" role="alert">${esc(error.message)}</div><button class="button" data-action="reload">Zkusit znovu</button>`;}
+async function loadClientFromAres(button){
+ const state=editorState;if(state?.table!=='clients'||state.aresLoading)return;
+ const input=$('#field-company_id'),requested=input.value.trim(),message=$('#ares-status');
+ state.aresLoading=true;button.disabled=true;$('#save-button').disabled=true;button.textContent='Načítám…';message.textContent='Načítám údaje z ARES…';
+ try{
+  const {data}=await api('/api/v1/clients/ares','POST',{company_id:requested});
+  if(editorState!==state||!$('#editor').open)return;
+  if(input.value.trim()!==requested){message.textContent='IČO se během načítání změnilo. Klikněte znovu na Načíst z ARES.';return;}
+  for(const [key,value]of Object.entries(data)){const field=$('#editor-form').elements[key];if(field)field.value=value;}
+  message.textContent='Údaje byly doplněny z ARES. Zkontrolujte je a klikněte na Uložit. Stav plátce DPH ověřte samostatně.';
+ }catch(error){if(editorState===state&&$('#editor').open)message.textContent=error.message;}
+ finally{state.aresLoading=false;if(editorState===state){button.disabled=false;button.textContent='Načíst z ARES';$('#save-button').disabled=false;}}
+}
 function debounce(fn,ms){let timer;return(...args)=>{clearTimeout(timer);timer=setTimeout(()=>fn(...args),ms);};}
 document.addEventListener('click',async e=>{
  const close=e.target.closest('[data-close]');if(close){close.closest('dialog').close();return;}
  const button=e.target.closest('[data-action]');if(!button)return;const {action,table,id}=button.dataset;
  try {
+  if(action==='ares-lookup')await loadClientFromAres(button);
   if(action==='menu'){const open=$('#sidebar').classList.toggle('open');button.setAttribute('aria-expanded',String(open));}
   if(action==='theme'){const theme=document.documentElement.dataset.theme==='dark'?'light':'dark';setTheme(theme);}
   if(action==='search'){$('#search-dialog').showModal();$('#global-search').focus();}

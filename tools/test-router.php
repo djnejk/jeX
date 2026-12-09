@@ -10,4 +10,4 @@ $config=require $root.'/config.example.php';
 $config['database']=['driver'=>'sqlite','sqlite_path'=>$root.'/storage/e2e.sqlite'];
 $config['app']['key']=str_repeat('a',64);$config['app']['base_url']='http://localhost:3001';
 $config['session']['name']='jex_test_session';
-(new App\Core\Application($config,$root))->handle();
+(new App\Core\Application($config,$root,new Tests\Support\AresHttpFixture()))->handle();

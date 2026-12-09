@@ -184,3 +184,5 @@ Následuje historie konkrétních ověřených přírůstků. Aktuální výsled
 - [x] UPGRADE-1601: SQLite i MariaDB legacy upgrade do020 zachová snapshoty/PDF, ledger se backfilluje idempotentně.
 - [x] ACCEPTANCE-1601: Úplné PHP/Chromium, 19 MariaDB kontrol, čistá no-dev instalace a render všech stran změněných PDF; výsledky v LOCAL_ACCEPTANCE.
 - [ ] DEPLOYMENT-1601: Domluvené následné nasazení, scheduler, HTTPS a živé doručení/externí kalendář.
+
+- [x] CLIENTS-ARES-001: Nový i existující klient: zadat IČO, Načíst z ARES, zkontrolovat/upravit a uložit. Checksum, normalizace, adresa/DIČ, kontakty/DPH zachované, bezpečné chyby, stale guard, owner/CSRF/rate-limit; AresTest a ares E2E.
