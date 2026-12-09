@@ -34,7 +34,7 @@ Testovací router tools/test-router.php nečte skutečný config.php. ARES má s
 
 Víceprocesové databázové scénáře spouští `php tools/mysql-integration.php`. Vyžadují samostatný lokální sandbox připravený nástroji mysql-sandbox-init.php nebo mysql-local-init.php. Runner přijímá pouze loopback server a označené jex_test_* schéma; nikdy nepoužívejte produkční konfiguraci. Ověřuje souběh vystavení, fronty, opakování, rezervací, opravných dokladů, vratek a zálohy/obnovy.
 
-Na Windows ověřuje `pwsh -NoProfile -File tools/test-clean-install.ps1` instalaci bez vývojových závislostí do nového adresáře v storage, nové SQLite migrace, health a základní HTTP odpovědi. Původní config.php nekopíruje.
+Na Windows ověřuje `pwsh -NoProfile -File tools/test-clean-install.ps1` instalaci bez vývojových závislostí do nového adresáře v storage, nové SQLite migrace, health a HTTP odpovědi. Kontroluje autoritativní classmap, verzovanou URL CSS a její MIME typ. Při záměrně neplatné verzi ověřuje, že chyba vrátí jediný HTML dokument bez zbytků rozepsané stránky. Původní config.php nekopíruje.
 
 ## Kontroly před commitem
 

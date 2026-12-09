@@ -2,7 +2,7 @@ const {test,expect}=require('./fixtures');
 const AxeBuilder=require('@axe-core/playwright').default;
 async function login(page){await page.goto('/login');await page.getByLabel('Uživatelské jméno nebo e-mail').fill('admin');await page.getByLabel('Heslo',{exact:true}).fill('test');await page.getByRole('button',{name:'Přihlásit se'}).click();await page.goto('/clients');}
 test('ARES fills new and existing clients, preserves contacts, and allows recovery from registry errors',async({page})=>{
- await login(page);const asset=await page.locator('script[src^="/assets/app.js?v="]').getAttribute('src');expect(asset).toBe('/assets/app.js?v=1.0.0');await expect(page.locator('.app-footer')).toContainText('v1.0.0');expect(await(await page.request.get(asset)).text()).toContain('ares-lookup');await page.getByRole('button',{name:/Přidat klienta$/}).click();const dialog=page.getByRole('dialog');
+ await login(page);const asset=await page.locator('script[src^="/assets/app.js?v="]').getAttribute('src');expect(asset).toBe('/assets/app.js?v=1.0.1');await expect(page.locator('.app-footer')).toContainText('v1.0.1');expect(await(await page.request.get(asset)).text()).toContain('ares-lookup');await page.getByRole('button',{name:/Přidat klienta$/}).click();const dialog=page.getByRole('dialog');
  await dialog.getByLabel('E-mail',{exact:true}).fill('ares-contact@example.com');await dialog.getByLabel('Klient je plátce DPH').check();
  const ico=dialog.getByLabel('IČO',{exact:true}),button=dialog.getByRole('button',{name:'Načíst z ARES',exact:true});
  for(const [value,message]of [['12345678','kontrolní číslici'],['27082440','nebyl v ARES nalezen'],['00000019','momentálně nedostupný'],['00000027','neplatnou odpověď']]){

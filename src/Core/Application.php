@@ -29,6 +29,7 @@ final class Application
         $this->headers();
         $path=parse_url($_SERVER['REQUEST_URI']??'/',PHP_URL_PATH) ?: '/';
         $api=str_starts_with($path,'/api/');
+        $bufferLevel=ob_get_level();if(!$api)ob_start();
         try {
             if((int)($_SERVER['CONTENT_LENGTH']??0)>262144)throw new HttpError(413,'Požadavek je příliš velký.');
             $this->db=new Database($this->config['database']);
@@ -43,6 +44,7 @@ final class Application
             $this->router->dispatch($_SERVER['REQUEST_METHOD']??'GET',$path);
             Logger::write($this->root,'application','debug','Request completed',['request_id'=>$this->requestId,'http_status'=>http_response_code()?:200]);
         } catch(\Throwable $e) {
+            if(!$api)while(ob_get_level()>$bufferLevel)ob_end_clean();
             $status=$e instanceof HttpError?$e->status:($e instanceof \PDOException?503:500);
             $message=$e instanceof HttpError?$e->getMessage():'Aplikace nyní není dostupná. Zkuste to později.';
             if(!$e instanceof HttpError)Logger::write($this->root,'error','error','Request failed',['request_id'=>$this->requestId,'exception_type'=>$e::class,'code'=>(string)$e->getCode()]);
@@ -51,7 +53,20 @@ final class Application
             if($status===429)header('Retry-After: '.($e instanceof HttpError?($e->fields['retry_after']??900):900));
             if($api)$this->json(['error'=>['code'=>'HTTP_'.$status,'message'=>$message,'fields'=>$e instanceof HttpError?$e->fields:[]],'request_id'=>$this->requestId],$status);
             else {$error=$message;$code=$status;require $this->root.'/templates/error.php';}
-        }
+        } finally {if(!$api&&ob_get_level()>$bufferLevel)ob_end_flush();}
+    }
+    public static function version():string
+    {
+        $version=trim(file_get_contents(dirname(__DIR__,2).'/VERSION'));
+        if(!preg_match('/\A[0-9]+\.[0-9]+\.[0-9]+(?:-[a-zA-Z0-9.-]+)?\z/D',$version))throw new \LogicException('Invalid application version.');
+        return $version;
+    }
+    public static function assetUrl(string $name):string
+    {
+        if(!preg_match('/\A[a-z0-9-]+\.(?:css|js)\z/D',$name))throw new \LogicException('Invalid asset name.');
+        $file=dirname(__DIR__,2).'/public/assets/'.$name;
+        if(!is_file($file))throw new \LogicException('Missing asset.');
+        return '/assets/'.$name.'?v='.self::version();
     }
     private function session(): void
     {
@@ -177,7 +192,7 @@ final class Application
         });
         $this->router->add('GET','/api/v1/settings',function(){
             $u=$this->owner();$settings=$this->db->all('SELECT setting_key,value FROM application_settings WHERE user_id=?',[$u['id']]);
-            $this->json(['data'=>['profile'=>$u,'settings'=>$settings,'system'=>['version'=>Asset::version(),'database'=>$this->db->isMysql()?'MariaDB / MySQL':'SQLite (vývoj)','status'=>'Připojeno']]]);
+            $this->json(['data'=>['profile'=>$u,'settings'=>$settings,'system'=>['version'=>self::version(),'database'=>$this->db->isMysql()?'MariaDB / MySQL':'SQLite (vývoj)','status'=>'Připojeno']]]);
         });
         $this->router->add('GET','/api/v1/queue',function(){$u=$this->owner();$this->json($this->queue->page((int)$u['id'],$_GET));});
         foreach(['tags','note_categories']as$kind) {

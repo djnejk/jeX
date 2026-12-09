@@ -9,7 +9,7 @@ New-Item -ItemType Directory -Path (Join-Path $proofRoot 'storage') | Out-Null
 Push-Location $proofRoot
 $webProcess = $null
 try {
-    & composer install --no-dev --no-interaction --no-scripts
+    & composer install --no-dev --no-interaction --no-scripts --classmap-authoritative
     if ($LASTEXITCODE -ne 0) { throw 'Clean composer install failed.' }
     & composer check-platform-reqs --no-dev
     if ($LASTEXITCODE -ne 0) { throw 'Platform requirements failed.' }
@@ -32,6 +32,18 @@ try {
         catch { Start-Sleep -Milliseconds 100 }
     }
     if (!$login -or $login.StatusCode -ne 200 -or !$login.Content.Contains('jeX')) { throw 'Fresh HTTP login failed.' }
+    $releaseVersion=(Get-Content -LiteralPath 'VERSION' -Raw).Trim()
+    $cssUrl='/assets/app.css?v=' + $releaseVersion
+    if (!$login.Content.Contains('href="' + $cssUrl + '"') -or ([regex]::Matches($login.Content,'<!doctype','IgnoreCase')).Count -ne 1) { throw 'Malformed login HTML or stylesheet URL.' }
+    $css=Invoke-WebRequest -Uri ('http://127.0.0.1:3002' + $cssUrl)
+    if ($css.StatusCode -ne 200 -or $css.Headers.'Content-Type' -notmatch 'text/css') { throw 'Versioned stylesheet MIME check failed.' }
+    $versionPath=Join-Path $proofRoot 'VERSION'
+    $versionBytes=[IO.File]::ReadAllBytes($versionPath)
+    try {
+        [IO.File]::WriteAllText($versionPath,'invalid-version')
+        $broken=Invoke-WebRequest -Uri 'http://127.0.0.1:3002/login' -SkipHttpErrorCheck
+        if ($broken.StatusCode -ne 500 -or ([regex]::Matches($broken.Content,'<!doctype','IgnoreCase')).Count -ne 1 -or !$broken.Content.Contains('href="/assets/app.css"') -or $broken.Content.Contains('href="<!doctype')) { throw 'Error renderer leaked partial HTML.' }
+    } finally { [IO.File]::WriteAllBytes($versionPath,$versionBytes) }
     $api=Invoke-WebRequest -Uri 'http://127.0.0.1:3002/api/v1/tasks' -SkipHttpErrorCheck
     if ($api.StatusCode -ne 401) { throw 'Fresh anonymous API guard failed.' }
     Write-Output 'Clean installation passed: production dependencies, new isolated SQLite, migrations twice, seed, health, HTTP login and anonymous API guard.'
