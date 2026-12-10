@@ -7,7 +7,7 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-PHP testy ověřují přihlašovací základ, zachování existujícího účtu, logování, rate limit, časové převody a zákaz původního workeru. Testy starých modulů jsou dostupné v main; nejsou součástí nové kostry.
+PHP testy ověřují přihlašovací základ, zachování existujícího účtu, logování, rate limit, časové převody a zákaz původního workeru. Test migrace 021 ověřuje odstranění naplněných modulových tabulek se zapnutými cizími klíči, zachování účtu a relace, opakovatelnost a výsledných šest tabulek při nové instalaci. Testy starých modulů jsou dostupné v main; nejsou součástí nové kostry.
 
 Playwright připraví vlastní SQLite v storage/e2e.sqlite a server localhost:3001. Ověřuje všech 12 prázdných stránek, přeškrtnuté menu, nepřítomnost dialogů a automatických API volání, nedostupnost starých endpointů, přihlášení/odhlášení a mobilní navigaci. tools/test-router.php nečte skutečný config.php.
 

@@ -6,4 +6,4 @@ Přihlášení a odhlášení zachovávají CSRF a kontrolu Origin. Session pou�
 
 config.php, storage a databáze zůstávají soukromé. Automatické testy používají izolovanou SQLite a nečtou skutečnou konfiguraci. Z původní aplikace se nepřenášejí aktivní notifikační transporty, platební operace ani cron procesory.
 
-Schéma a historická data se odstraněním modulů nemažou. Nikdy nemažte produkční tabulky jako součást úklidu vývojového kódu. Zpřístupňujte pouze public/ a před commitem kontrolujte citlivé údaje pomocí tools/check-secrets.mjs.
+Migrace 021 výslovně odstraňuje staré modulové tabulky. Před destruktivní migrací ověřte cíl připojení a úplnou zálohu. Sdílenou či produkční databázi takto měňte pouze na výslovný pokyn vlastníka. Zpřístupňujte pouze public/ a před commitem kontrolujte citlivé údaje pomocí tools/check-secrets.mjs.

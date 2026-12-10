@@ -5,5 +5,5 @@
 - Zachované rozvržení, přihlášení vlastníka a všech 12 položek navigace.
 - Názvy neimplementovaných sekcí označené del, každá stránka má prázdný hlavní obsah.
 - Odstraněné původní moduly, jejich API, frontendové skripty, workery, závislosti a související testy.
-- Historie, databázové migrace a soukromá data zůstávají zachované. Původní aplikace je ve větvi main.
+- Migrace 021 odstraní 46 tabulek původních modulů. Účty, relace, bezpečnostní záznamy a migrační historie zůstávají zachované. Staré migrační soubory se nemění. Původní aplikace je ve větvi main.
 - Změny se ukládají pouze lokálně; automatický push a nasazení nejsou součástí tohoto vývoje.

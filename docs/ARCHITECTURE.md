@@ -14,7 +14,11 @@ Modulové PHP služby, route traity a frontendové skripty nejsou v této větvi
 
 ## Data a migrace
 
-Existující migrace se zachovávají beze změny. Umožňují použít stávající účet a ponechat původní data bez zásahu; nové funkce nad nimi zatím nejsou přístupné. Slovník v DATABASE.md dokumentuje toto zachované schéma, nikoli nabídku funkcí větve dev.
+Migrace 001–020 zůstávají neměnné. Migrace 021 odstraní explicitní seznam 46 tabulek původních modulů v pořadí od závislých tabulek, bez vypínání cizích klíčů. Je opakovatelná a nevytváří znovu odstraněné moduly.
+
+Výsledné schéma tvoří users, user_sessions, login_attempts, audit_logs, password_reset_tokens a database_migrations. Tabulka password_reset_tokens zůstává kvůli revokaci tokenů při změně hesla, i když webový reset zatím není dostupný. Existující účty a bezpečnostní data se úklidem nemění. Aktuální slovník je v DATABASE.md.
+
+Migrace je destruktivní pro data starých modulů. Přechod zpět na původní aplikaci main nad stejnou databází vyžaduje obnovu příslušné zálohy.
 
 ## Verze a styly
 

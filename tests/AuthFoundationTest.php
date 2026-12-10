@@ -13,7 +13,7 @@ final class AuthFoundationTest extends TestCase
         $auth=new AuthService($db,$config);$id=$auth->seed('local-owner-password');
         self::assertSame($id,(int)$auth->attempt('local-owner','local-owner-password','127.0.0.1')['id']);
         self::assertSame($id,$auth->seed('another-password'));self::assertSame(1,(int)$db->run('SELECT COUNT(*) FROM users')->fetchColumn());
-        self::assertSame(0,(int)$db->run('SELECT COUNT(*) FROM note_categories')->fetchColumn());
+        self::assertNull($db->one("SELECT name FROM sqlite_master WHERE type='table' AND name='note_categories'"));
         try{$auth->attempt('local-owner','wrong','127.0.0.1');self::fail('Expected invalid credentials');}catch(HttpError $e){self::assertSame(401,$e->status);}
     }
     public function testRemovedWorkerCannotRun():void

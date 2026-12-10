@@ -6,7 +6,7 @@ Vývojová větev s prázdnou kostrou aplikace. Zachovává vzhled, přihlášen
 
 Menu obsahuje Přehled, Inbox, Úkoly, Poznámky, Kalendář, Školu, Projekty, Zakázky, Klienty, Faktury, Historii a Nastavení. Názvy jsou přeškrtnuté pomocí del, odkazy otevírají vlastní prázdné stránky. Nejsou přítomné formuláře modulů, doménová API, procesory oznámení ani fakturace.
 
-Funguje přihlášení vlastníka, odhlášení, přepínání vzhledu a mobilní navigace. Existující databázové migrace jsou zachované pro kompatibilitu účtů a historie; odstranění kódu neodstraňuje data.
+Funguje přihlášení vlastníka, odhlášení, přepínání vzhledu a mobilní navigace. Původní migrační soubory zůstávají beze změny. Migrace 021 odstraní 46 tabulek starých modulů; zachová účet, relace, bezpečnostní záznamy a historii migrací. Před jejím použitím na existující databázi vytvořte úplnou zálohu.
 
 ## Lokální spuštění
 
