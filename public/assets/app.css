@@ -58,3 +58,21 @@ html[data-theme=dark] .button.primary{color:#181324}html[data-theme=dark] .nav-i
 .sidebar-profile strong{font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .topbar-actions form{margin:0}
 @media(max-width:420px){.breadcrumb>span{display:none}.topbar-actions{gap:6px}.logout-button{padding:8px 10px;min-height:36px}}
+
+.notes-space{max-width:1100px;margin-inline:auto;display:grid;gap:22px}
+.notes-heading,.notes-actions,.notes-folders{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.notes-heading{justify-content:space-between}
+.notes-folders .button{white-space:normal;overflow-wrap:anywhere;max-width:100%}
+.notes-folders [aria-current=page]{background:var(--accent-soft);color:var(--accent)}
+.notes-add-folder summary{cursor:pointer;width:fit-content;color:var(--accent);font-weight:600}
+.notes-add-folder form{display:grid;gap:10px;max-width:360px;margin-top:12px}
+.notes-add-folder button{justify-self:start}
+.notes-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,235px),1fr));gap:16px;align-items:start}
+.note-editor,.note-tile{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px}
+.note-editor{max-width:680px;display:grid;gap:16px}
+.note-editor textarea{resize:vertical}
+.note-tile{display:grid;gap:8px;overflow-wrap:anywhere}
+.note-tile:hover{border-color:var(--accent)}
+.note-tile p{white-space:pre-wrap}
+.note-thought{border:2px solid var(--accent)}
+.note-kind,.notes-back{color:var(--accent);font-size:12px;font-weight:600}

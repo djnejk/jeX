@@ -1,6 +1,10 @@
 # Změny
 
-## dev — nový základ
+## dev
+
+- Složky a karty poznámek, nezařazené poznámky a rychlé myšlenky s frontou na Přehledu.
+
+## Nový základ
 
 - Profil v horní části levého menu, odhlášení jako tlačítko v horní liště.
 

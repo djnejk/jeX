@@ -3,6 +3,7 @@ declare(strict_types=1);
 namespace App\Core;
 
 use App\Auth\AuthService;
+use App\Notes\Notes;
 
 final class Application
 {
@@ -11,6 +12,7 @@ final class Application
         'calendar'=>'Kalendář','school'=>'Škola','projects'=>'Projekty','orders'=>'Zakázky',
         'clients'=>'Klienti','invoices'=>'Faktury','history'=>'Historie','settings'=>'Nastavení',
     ];
+    public const ACTIVE_PAGES=['dashboard','notes'];
     private Database $db;
     private AuthService $auth;
     private Router $router;
@@ -55,8 +57,81 @@ final class Application
         foreach(self::PAGES as$key=>$title)$this->router->add('GET','/'.$key,function()use($key,$title){
             $user=$this->auth->current();if(!$user){header('Location: /login',true,302);return;}
             if($user['role']!=='owner')throw new HttpError(403,'Tato vývojová verze je pouze pro vlastníka.');
-            $path='/'.$key;$config=$this->config;$pages=self::PAGES;require $this->root.'/templates/layout.php';
+            $path='/'.$key;$config=$this->config;$pages=self::PAGES;
+            if($key==='notes'){
+                $this->notesPage($user);
+                return;
+            }
+            if($key==='dashboard'){
+                $thoughts=(new Notes($this->db,(int)$user['id']))->thoughts();
+                $view='thoughts';
+            }
+            require $this->root.'/templates/layout.php';
         });
+        foreach (['/notes/new','/notes/{id}'] as $route) {
+            $this->router->add('GET',$route,fn(array $params)=>$this->notesPage($this->notesOwner(),$params,true));
+            $this->router->add('POST',$route,function(array $params){
+                $user=$this->notesOwner();
+                $this->csrf();
+                $this->notesPage($user,$params,true,true);
+            });
+        }
+        $this->router->add('POST','/notes/folders',function(){
+            $user=$this->notesOwner();
+            $this->csrf();
+            $notes=new Notes($this->db,(int)$user['id']);
+            try{
+                $id=$notes->createFolder($_POST['name']??'');
+                header('Location: /notes?folder='.$id,true,303);
+            }catch(HttpError $error){
+                http_response_code($error->status);
+                $this->notesPage($user,folderError:$error->getMessage());
+            }
+        });
+    }
+
+    private function notesOwner(): array
+    {
+        $user=$this->auth->current()??throw new HttpError(401,'Nejdřív se přihlaste.');
+        if($user['role']!=='owner')throw new HttpError(403,'Tato vývojová verze je pouze pro vlastníka.');
+        return $user;
+    }
+
+    private function notesPage(array $user,array $params=[],bool $editor=false,bool $submit=false,?string $folderError=null): void
+    {
+        $notes=new Notes($this->db,(int)$user['id']);
+        $path='/notes';$title=self::PAGES['notes'];$config=$this->config;$pages=self::PAGES;
+        $folders=$notes->folders();
+        $folder=isset($_GET['folder'])?$notes->folder(Validator::integer($_GET['folder'],'folder',1,PHP_INT_MAX)):null;
+        $view='notes';
+        if($editor){
+            $existing=isset($params['id'])?$notes->find((int)$params['id']):null;
+            $mode='edit';
+            if($existing===null&&($_GET['quick']??'')==='1')$mode='quick';
+            if(($existing['kind']??null)==='thought'&&($_GET['assign']??'')==='1')$mode='assign';
+            $values=$existing??['title'=>'','body'=>'','folder_id'=>$folder['id']??null];
+            $action=$existing===null?'/notes/new':'/notes/'.$existing['id'];
+            if($mode==='quick')$action.='?quick=1';
+            if($mode==='assign')$action.='?assign=1';
+            $errorMessage=null;
+            if($submit){
+                try{
+                    $id=$notes->save($_POST,$existing,$mode);
+                    header('Location: /notes/'.$id,true,303);
+                    return;
+                }catch(HttpError $error){
+                    http_response_code($error->status);
+                    $errorMessage=$error->getMessage();
+                    foreach(['title'=>'title','body'=>'body','folder'=>'folder_id'] as $field=>$key){
+                        if(is_string($_POST[$field]??null))$values[$key]=$_POST[$field];
+                    }
+                }
+            }
+            $view='note-editor';
+        }else{
+            $entries=$notes->listing($folder===null?null:(int)$folder['id']);
+        }
+        require $this->root.'/templates/layout.php';
     }
     public static function version():string
     {

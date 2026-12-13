@@ -1,22 +1,22 @@
 # Architektura vývojové kostry
 
-Větev dev zachovává přihlášení a vizuální rozvržení jeX. Jednotlivé moduly jsou odstraněné a budou vznikat znovu. Referenční implementace je dostupná ve větvi main.
+Větev dev zachovává přihlášení a vizuální rozvržení jeX. Poznámky a přehled čekajících myšlenek jsou první obnovené sekce. Referenční implementace je dostupná ve větvi main.
 
 ## Aktivní části
 
-- public/index.php a Core/Application zpracovávají bezpečné HTTP požadavky, přihlášení, odhlášení a dvanáct prázdných stránek.
+- public/index.php a Core/Application zpracovávají bezpečné HTTP požadavky, přihlášení, odhlášení a stránky pracovního prostoru.
 - Auth/AuthService spravuje přihlášení vlastníka, session a CLI nastavení hesla.
 - Core obsahuje databázový adaptér, router, migrátor, validaci, rate limit, logování a základní časové/stránkovací nástroje.
-- templates/layout.php vykresluje společné rozvržení. Každá položka navigace má vlastní URL, aktivní stav a del. Hlavní obsah je skutečně prázdný.
-- public/assets/app.js obsluhuje pouze mobilní navigaci, vzhled a datum v hlavičce. Nevolá žádné modulové API.
+- templates/layout.php vykresluje společné rozvržení. Každá položka navigace má vlastní URL, aktivní stav a u nedokončených sekcí přeškrtnutý název a prázdný obsah.
+- public/assets/app.js obsluhuje pouze mobilní navigaci, vzhled, datum v hlavičce a klávesu Q pro rychlou myšlenku. Nevolá žádné modulové API.
 
-Modulové PHP služby, route traity a frontendové skripty nejsou v této větvi přítomné. Nejsou registrované staré API endpointy ani CLI pracovní příkazy. Odstraněné části se nevracejí jen kvůli existujícím databázovým tabulkám.
+Poznámky používají serverové formuláře s CSRF. Služba Notes omezuje čtení i zápis na vlastníka. Složený cizí klíč zajišťuje, že poznámka a její složka patří stejnému účtu. Rychlá myšlenka má druh `thought` a je vždy mimo složku. Zařazením se změní na běžnou poznámku, takže přestane vstupovat do seznamu čekajících myšlenek.
 
 ## Data a migrace
 
 Migrace 001–020 zůstávají neměnné. Migrace 021 odstraní explicitní seznam 46 tabulek původních modulů v pořadí od závislých tabulek, bez vypínání cizích klíčů. Je opakovatelná a nevytváří znovu odstraněné moduly.
 
-Výsledné schéma tvoří users, user_sessions, login_attempts, audit_logs, password_reset_tokens a database_migrations. Tabulka password_reset_tokens zůstává kvůli revokaci tokenů při změně hesla, i když webový reset zatím není dostupný. Existující účty a bezpečnostní data se úklidem nemění. Aktuální slovník je v DATABASE.md.
+Po migraci 021 zůstávají users, user_sessions, login_attempts, audit_logs, password_reset_tokens a database_migrations. Tabulka password_reset_tokens zůstává kvůli revokaci tokenů při změně hesla, i když webový reset zatím není dostupný. Existující účty a bezpečnostní data se úklidem nemění. Migrace 022 přidává tabulky `note_folders` a `notes`. Aktuální slovník je v DATABASE.md.
 
 Migrace je destruktivní pro data starých modulů. Přechod zpět na původní aplikaci main nad stejnou databází vyžaduje obnovu příslušné zálohy.
 

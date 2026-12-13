@@ -1,6 +1,6 @@
 # Databáze
 
-Schéma vývojové kostry po migraci 021. Obsahuje pouze přihlašovací, bezpečnostní a migrační základ.
+Schéma vývojové větve. Obsahuje přihlašovací základ, složky a poznámky.
 
 Vygenerováno ze všech verzovaných migrací do izolované DB. Produkční číselné FK jsou BIGINT UNSIGNED, PK AUTO_INCREMENT; všechny produkční tabulky InnoDB utf8mb4. SQLite je pouze testovací dialekt. Přesná definice a indexy viz database/migrations.
 
@@ -36,6 +36,36 @@ Vazby:
 | id | VARCHAR(64) | ne | NULL | ano |
 | attempts | INTEGER | ano | NULL |  |
 | window_start | DATETIME | ano | NULL |  |
+
+## note_folders
+
+| Sloupec | Typ | Povinný | Výchozí | PK |
+|---|---|---|---|---|
+| id | INTEGER | ne | NULL | ano |
+| owner_id | INTEGER | ano | NULL |  |
+| name | VARCHAR(120) | ano | NULL |  |
+
+Vazby:
+
+- owner_id → users.id, ON DELETE CASCADE.
+
+## notes
+
+| Sloupec | Typ | Povinný | Výchozí | PK |
+|---|---|---|---|---|
+| id | INTEGER | ne | NULL | ano |
+| owner_id | INTEGER | ano | NULL |  |
+| folder_id | INTEGER | ne | NULL |  |
+| title | VARCHAR(190) | ano | NULL |  |
+| body | TEXT | ano | NULL |  |
+| kind | VARCHAR(16) | ano | NULL |  |
+| updated_at | DATETIME | ano | NULL |  |
+
+Vazby:
+
+- folder_id → note_folders.id, ON DELETE RESTRICT.
+- owner_id → note_folders.owner_id, ON DELETE RESTRICT.
+- owner_id → users.id, ON DELETE CASCADE.
 
 ## password_reset_tokens
 

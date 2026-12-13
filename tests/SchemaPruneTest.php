@@ -20,9 +20,9 @@ final class SchemaPruneTest extends TestCase
         self::assertSame(['audit_logs','login_attempts','password_reset_tokens','user_sessions','users'],array_column($db->all("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name"),'name'));
         self::assertSame($id,(int)$auth->attempt('admin','schema-owner-password','127.0.0.1')['id']);
     }
-    public function testFreshInstallOnlyContainsAuthenticationTablesAndMigrationHistory():void
+    public function testFreshInstallContainsAuthenticationAndNotesSchema():void
     {
         $db=new Database(['driver'=>'sqlite','sqlite_path'=>':memory:']);$migrator=new Migrator($db,dirname(__DIR__).'/database/migrations');$migrator->migrate();self::assertSame([],$migrator->migrate());
-        self::assertSame(['audit_logs','database_migrations','login_attempts','password_reset_tokens','user_sessions','users'],array_column($db->all("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name"),'name'));
+        self::assertSame(['audit_logs','database_migrations','login_attempts','note_folders','notes','password_reset_tokens','user_sessions','users'],array_column($db->all("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name"),'name'));
     }
 }
