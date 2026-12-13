@@ -38,6 +38,29 @@ test('folder notes and quick thoughts can be filed in either destination', async
     expect(page.url()).toBe(folderUrl);
     expect(navigations).toBe(0);
 
+    await page.getByRole('link',{name:'Nová poznámka'}).click();
+    await page.getByLabel('Název',{exact:true}).fill('Vložený zápis');
+    const editable = page.getByRole('textbox',{name:'Poznámka',exact:true});
+    await editable.focus();
+    await editable.evaluate(element => {
+        const data = new DataTransfer();
+        data.setData('text/html', '<b style="font-weight:normal"><h1>Plán</h1><p>Běžný <span style="font-weight:700">důležitý</span> <em>termín</em> <span style="text-decoration:underline">dnes</span></p><ul><li>První úkol</li></ul></b>');
+        data.setData('text/plain', 'Plán\nBěžný důležitý termín dnes\nPrvní úkol');
+        element.dispatchEvent(new ClipboardEvent('paste',{clipboardData:data,bubbles:true,cancelable:true}));
+    });
+    await expect(editable.locator('h2')).toHaveText('Plán');
+    await expect(editable.locator('strong,b')).toHaveText('důležitý');
+    await expect(editable.locator('em,i')).toHaveText('termín');
+    await expect(editable.locator('u')).toHaveText('dnes');
+    await expect(editable.locator('ul li')).toHaveText('První úkol');
+    await page.getByRole('button',{name:'Uložit',exact:true}).click();
+    await expect(page.getByRole('dialog')).not.toBeVisible();
+    await page.getByRole('link',{name:/Vložený zápis/}).click();
+    await expect(editable.locator('strong,b')).toHaveText('důležitý');
+    await expect(editable.locator('ul li')).toHaveText('První úkol');
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog')).not.toBeVisible();
+
     for (const [title, folder] of [['Pluginy','MC server'], ['Nápad','Nezařazené']]) {
         await page.goto('/dashboard');
         navigations = 0;

@@ -5,6 +5,7 @@ const scripts = [
     'node_modules/jquery/dist/jquery.min.js',
     summernote + '/summernote-lite.min.js',
     summernote + '/lang/summernote-cs-CZ.min.js',
+    'node_modules/dompurify/dist/purify.min.js',
     'frontend/note-editor.js',
 ];
 function source(file) {
@@ -18,7 +19,7 @@ for (const extension of ['eot','ttf','woff','woff2']) {
     copyFileSync(summernote + '/' + file, 'public/assets/' + file);
 }
 
-const packages = [['jquery','LICENSE.txt'],['summernote','LICENSE']];
+const packages = [['jquery','LICENSE.txt'],['summernote','LICENSE'],['dompurify','LICENSE']];
 const notices = packages.map(([name, file]) => {
     const path = 'node_modules/' + name;
     const {version} = JSON.parse(readFileSync(path + '/package.json', 'utf8'));

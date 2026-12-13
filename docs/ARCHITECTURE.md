@@ -26,3 +26,5 @@ VERSION označuje vývojovou verzi. CSS a JavaScript dostávají tuto hodnotu v 
 
 
 Editor poznámek používá Summernote Lite s českou lištou a lokálně načítaným jQuery. Zdroj integrace je ve frontend/note-editor.js. Po změně zdroje nebo závislostí spusťte `npm ci` a `npm run build:note-editor`. Výsledné skripty, styly a ikony v public/assets a licenční oznámení ve frontend/NOTE-EDITOR-LICENSES.txt verzujeme společně se zdrojem, takže spuštěný web editor načítá přímo z aplikace.
+
+Při vložení ze schránky editor čistí HTML pomocí DOMPurify a převádí podporované styly na značky pro tučné písmo, kurzívu a podtržení. Server po uložení znovu kontroluje povolené značky.
