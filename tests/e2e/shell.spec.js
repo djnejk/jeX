@@ -28,5 +28,5 @@ test('authentication, theme and mobile navigation remain usable',async({page})=>
  await page.setViewportSize({width:390,height:844});const menu=page.getByRole('button',{name:'Otevřít navigaci'});await menu.click();await expect(menu).toHaveAttribute('aria-expanded','true');await page.locator('.sidebar a.nav-item[href="/notes"]').click();await expect(page).toHaveURL(/\/notes$/);await expect(page.locator('#content')).toBeEmpty();
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();await page.screenshot({path:'storage/dev-shell-mobile.png',fullPage:true,animations:'disabled'});
  await menu.click();await page.keyboard.press('Escape');await expect(menu).toHaveAttribute('aria-expanded','false');
- expect((await page.request.post('/logout',{form:{}})).status()).toBe(419);await menu.click();await page.getByRole('button',{name:'Odhlásit se'}).click();await expect(page).toHaveURL(/\/login$/);await page.goto('/settings');await expect(page).toHaveURL(/\/login$/);
+ expect((await page.request.post('/logout',{form:{}})).status()).toBe(419);await expect(page.locator('.sidebar form[action="/logout"]')).toHaveCount(0);await page.locator('.topbar').getByRole('button',{name:'Odhlásit se'}).click();await expect(page).toHaveURL(/\/login$/);await page.goto('/settings');await expect(page).toHaveURL(/\/login$/);
 });

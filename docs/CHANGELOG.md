@@ -2,6 +2,8 @@
 
 ## dev — nový základ
 
+- Profil v horní části levého menu, odhlášení jako tlačítko v horní liště.
+
 - Jednoduché přihlášení se značkou a formulářem, bez dekorativních hvězdiček a reklamních sloganů.
 
 - Zachované rozvržení, přihlášení vlastníka a všech 12 položek navigace.

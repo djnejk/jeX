@@ -50,3 +50,11 @@ html[data-theme=dark] .button.primary{color:#181324}html[data-theme=dark] .nav-i
 .login-wrap>.brand .brand-signature{font-size:12px}
 .login-card h1{margin:0 0 28px;font-size:26px;letter-spacing:-.6px}
 .login-card .button{justify-content:center}
+
+/* Account identity belongs to the sidebar; sign-out remains in the topbar. */
+.sidebar-profile{margin:26px 8px 19px;padding:0;border:0}
+.sidebar-profile>div{min-width:0}
+.sidebar-profile .avatar{flex-shrink:0}
+.sidebar-profile strong{font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.topbar-actions form{margin:0}
+@media(max-width:420px){.breadcrumb>span{display:none}.topbar-actions{gap:6px}.logout-button{padding:8px 10px;min-height:36px}}

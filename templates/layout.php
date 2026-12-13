@@ -12,7 +12,7 @@
 <a class="skip-link" href="#content">Přeskočit na obsah</a>
 <aside class="sidebar" id="sidebar">
 <a href="/dashboard" class="brand"><?php require __DIR__.'/brand.php'; ?></a>
-<span class="workspace-name"><span class="workspace-icon">J</span> Osobní prostor <span class="small muted">⌄</span></span>
+<div class="profile sidebar-profile"><span class="avatar" aria-hidden="true"><?= $e(mb_substr($user['full_name'],0,1)) ?></span><div><strong><?= $e($user['full_name']) ?></strong><small>Osobní účet</small></div></div>
 <button class="search-trigger" type="button" disabled><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#search"></use></svg> <del>Hledat cokoliv</del><kbd>Ctrl K</kbd></button>
 <span class="nav-label">PRACOVNÍ PROSTOR</span>
 <nav aria-label="Hlavní navigace">
@@ -27,11 +27,11 @@
 <div class="sidebar-bottom">
 <button class="capture-button" type="button" disabled><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#notes"></use></svg><span><del>Rychlá myšlenka</del></span><kbd>Q</kbd></button>
 <a href="/settings" class="nav-item <?= $path==='/settings'?'active':'' ?>" <?= $path==='/settings'?'aria-current="page"':'' ?>><span class="nav-icon" aria-hidden="true"><svg class="icon"><use href="/assets/icons.svg#settings"></use></svg></span><del>Nastavení</del></a>
-<div class="profile"><span class="avatar"><?= $e(mb_substr($user['full_name'],0,1)) ?></span><div><strong><?= $e($user['full_name']) ?></strong><small>Osobní účet</small></div><form action="/logout" method="post"><input type="hidden" name="_csrf" value="<?= $e($_SESSION['csrf']) ?>"><button class="icon-button" title="Odhlásit se" aria-label="Odhlásit se">↪</button></form></div>
+
 </div>
 </aside>
 <div class="app-main">
-<header class="topbar"><div class="breadcrumb"><button class="icon-button mobile-menu" data-action="menu" aria-label="Otevřít navigaci" aria-controls="sidebar" aria-expanded="false">☰</button><span>Osobní prostor</span><span class="separator">/</span><strong><?= $e($title) ?></strong></div><div class="topbar-actions"><span class="today-label" id="today-label"></span><button class="icon-button" data-action="theme" aria-label="Změnit vzhled">◐</button><span class="avatar small-avatar"><?= $e(mb_substr($user['full_name'],0,1)) ?></span></div></header>
+<header class="topbar"><div class="breadcrumb"><button class="icon-button mobile-menu" data-action="menu" aria-label="Otevřít navigaci" aria-controls="sidebar" aria-expanded="false">☰</button><span>Osobní prostor</span><span class="separator">/</span><strong><?= $e($title) ?></strong></div><div class="topbar-actions"><span class="today-label" id="today-label"></span><button class="icon-button" data-action="theme" aria-label="Změnit vzhled">◐</button><form action="/logout" method="post"><input type="hidden" name="_csrf" value="<?= $e($_SESSION['csrf']) ?>"><button class="button logout-button" type="submit">Odhlásit se</button></form></div></header>
 <main id="content" class="content" tabindex="-1" aria-label="<?= $e($title) ?>"></main>
 <footer class="app-footer"><span>jeX by DjDevs.eu</span><span class="muted">v<?= \App\Core\Application::version() ?></span></footer>
 </div>
