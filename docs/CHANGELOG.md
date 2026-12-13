@@ -2,7 +2,7 @@
 
 ## dev
 
-- Editor poznámek používá Tiptap a podporuje číslované seznamy. Složky se zobrazují vedle sebe a podle šířky se zalamují.
+- Editor poznámek používá Summernote Lite s českou lištou, číslovanými seznamy a historií úprav. Složky se zobrazují vedle sebe a podle šířky se zalamují.
 
 - Editor poznámek v dialogu bez obnovení stránky. Podporuje tučné písmo, kurzívu, podtržení, nadpisy a odrážky.
 

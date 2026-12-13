@@ -3,7 +3,7 @@
 <section class="notes-space" data-note-panel aria-labelledby="note-editor-title">
     <a class="notes-back" href="<?= $values['folder_id'] ? '/notes?folder='.(int)$values['folder_id'] : '/notes' ?>">← Poznámky</a>
     <h1 id="note-editor-title"><?= match ($mode) {'quick'=>'Rychlá myšlenka','assign'=>'Zařadit myšlenku',default=>$existing ? 'Upravit poznámku' : 'Nová poznámka'} ?></h1>
-    <form class="note-editor<?= ($existing['kind']??'')==='thought'||$mode==='quick' ? ' note-thought' : '' ?>" action="<?= $e($action) ?>" method="post">
+    <form class="note-form<?= ($existing['kind']??'')==='thought'||$mode==='quick' ? ' note-thought' : '' ?>" action="<?= $e($action) ?>" method="post">
         <input type="hidden" name="_csrf" value="<?= $e($_SESSION['csrf']) ?>">
         <p class="alert" role="alert" data-note-error <?= $errorMessage===null?'hidden':'' ?>><?= $e($errorMessage) ?></p>
         <label>Název<input name="title" value="<?= $e($values['title']) ?>" maxlength="190"></label>
@@ -11,16 +11,6 @@
         <input type="hidden" name="body_html">
         <fieldset class="note-format" hidden>
             <legend>Poznámka</legend>
-            <div class="note-toolbar" role="group" aria-label="Formátování poznámky">
-                <button type="button" class="button" data-format="bold" aria-label="Tučně" aria-pressed="false"><strong>B</strong></button>
-                <button type="button" class="button" data-format="italic" aria-label="Kurzíva" aria-pressed="false"><em>I</em></button>
-                <button type="button" class="button" data-format="underline" aria-label="Podtržení" aria-pressed="false"><u>U</u></button>
-                <button type="button" class="button" data-format="h2" aria-label="Nadpis 1">H1</button>
-                <button type="button" class="button" data-format="h3" aria-label="Nadpis 2">H2</button>
-                <button type="button" class="button" data-format="paragraph" aria-label="Běžný text">Text</button>
-                <button type="button" class="button" data-format="bulletList" aria-label="Odrážky">• Seznam</button>
-                <button type="button" class="button" data-format="orderedList" aria-label="Číslovaný seznam">1. Seznam</button>
-            </div>
             <div class="note-rich"><?= $values['body_html'] ?? nl2br($e($values['body']),false) ?></div>
         </fieldset>
         <?php if($mode==='assign'||($mode!=='quick'&&($existing['kind']??'')!=='thought')): ?>

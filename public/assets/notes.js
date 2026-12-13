@@ -11,15 +11,15 @@ let noteSaving = false;
 const noteEditors = new WeakMap();
 
 function initializeNoteForm(panel) {
-    const form = panel.querySelector('.note-editor');
+    const form = panel.querySelector('.note-form');
     form.querySelector('[data-note-fallback]').hidden = true;
     form.querySelector('.note-format').hidden = false;
-    noteEditors.set(form, JexNoteEditor.attachNoteEditor(form.querySelector('.note-rich'), form.querySelector('.note-toolbar')));
+    noteEditors.set(form, JexNoteEditor.attachNoteEditor(form.querySelector('.note-rich')));
 }
 
 function noteDraft(form) {
     const editor = noteEditors.get(form);
-    form.elements.body.value = editor.getText({blockSeparator: '\n'});
+    form.elements.body.value = editor.getText();
     form.elements.body_html.value = editor.getHTML();
     return new FormData(form);
 }
@@ -130,7 +130,7 @@ document.addEventListener('keydown', event => {
 });
 document.addEventListener('submit', event => {
     const form = event.target;
-    if (!form.matches('.note-editor')) return;
+    if (!form.matches('.note-form')) return;
     if (noteDialog.contains(form)) {
         event.preventDefault();
         saveNote(form);
@@ -144,7 +144,7 @@ noteDialog.addEventListener('cancel', event => {
 });
 noteDialog.addEventListener('close', () => {
     if (!noteDialog.open) {
-        const form = noteDialogContent.querySelector('.note-editor');
+        const form = noteDialogContent.querySelector('.note-form');
         if (form) noteEditors.get(form).destroy();
         noteDialogContent.replaceChildren();
         if (!noteTrigger?.closest('[inert]')) noteTrigger?.focus();

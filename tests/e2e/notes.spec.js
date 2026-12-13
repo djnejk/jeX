@@ -32,7 +32,7 @@ test('folder notes and quick thoughts can be filed in either destination', async
     await expect(page.locator('.note-preview b, .note-preview strong')).toHaveText('Zálohovat svět.');
     await page.getByRole('link', {name:/Zálohy/}).click();
     await expect(page.getByRole('textbox',{name:'Poznámka',exact:true})).toHaveText('Zálohovat svět.');
-    await expect(page.locator('.tiptap strong')).toHaveText('Zálohovat svět.');
+    await expect(page.locator('.note-editable strong, .note-editable b')).toHaveText('Zálohovat svět.');
     await page.keyboard.press('Escape');
     await expect(page.getByRole('dialog')).not.toBeVisible();
     expect(page.url()).toBe(folderUrl);

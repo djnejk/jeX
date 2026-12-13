@@ -4,6 +4,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title><?= $e($title.' · '.$config['app']['name']) ?></title>
+<link rel="stylesheet" href="<?= \App\Core\Application::assetUrl('summernote-lite.css') ?>">
 <link rel="stylesheet" href="<?= \App\Core\Application::assetUrl('app.css') ?>">
 <script src="<?= \App\Core\Application::assetUrl('app.js') ?>" defer></script>
 <script src="<?= \App\Core\Application::assetUrl('note-editor.js') ?>" defer></script>
