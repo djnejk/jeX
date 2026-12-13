@@ -25,7 +25,7 @@
 <?php endforeach ?>
 </nav>
 <div class="sidebar-bottom">
-<button class="capture-button" type="button" disabled><span>✦</span><span><del>Rychlá myšlenka</del></span><kbd>Q</kbd></button>
+<button class="capture-button" type="button" disabled><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#notes"></use></svg><span><del>Rychlá myšlenka</del></span><kbd>Q</kbd></button>
 <a href="/settings" class="nav-item <?= $path==='/settings'?'active':'' ?>" <?= $path==='/settings'?'aria-current="page"':'' ?>><span class="nav-icon" aria-hidden="true"><svg class="icon"><use href="/assets/icons.svg#settings"></use></svg></span><del>Nastavení</del></a>
 <div class="profile"><span class="avatar"><?= $e(mb_substr($user['full_name'],0,1)) ?></span><div><strong><?= $e($user['full_name']) ?></strong><small>Osobní účet</small></div><form action="/logout" method="post"><input type="hidden" name="_csrf" value="<?= $e($_SESSION['csrf']) ?>"><button class="icon-button" title="Odhlásit se" aria-label="Odhlásit se">↪</button></form></div>
 </div>
@@ -33,7 +33,7 @@
 <div class="app-main">
 <header class="topbar"><div class="breadcrumb"><button class="icon-button mobile-menu" data-action="menu" aria-label="Otevřít navigaci" aria-controls="sidebar" aria-expanded="false">☰</button><span>Osobní prostor</span><span class="separator">/</span><strong><?= $e($title) ?></strong></div><div class="topbar-actions"><span class="today-label" id="today-label"></span><button class="icon-button" data-action="theme" aria-label="Změnit vzhled">◐</button><span class="avatar small-avatar"><?= $e(mb_substr($user['full_name'],0,1)) ?></span></div></header>
 <main id="content" class="content" tabindex="-1" aria-label="<?= $e($title) ?>"></main>
-<footer class="app-footer"><span>jeX by DjDevs.eu <span class="muted">· Váš den, s přehledem.</span></span><span class="muted">v<?= \App\Core\Application::version() ?></span></footer>
+<footer class="app-footer"><span>jeX by DjDevs.eu</span><span class="muted">v<?= \App\Core\Application::version() ?></span></footer>
 </div>
 </body>
 </html>

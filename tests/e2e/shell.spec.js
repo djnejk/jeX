@@ -22,6 +22,7 @@ test('all sections are empty, navigation remains crossed out, and old functional
 
 test('authentication, theme and mobile navigation remain usable',async({page})=>{
  await page.goto('/tasks');await expect(page).toHaveURL(/\/login$/);
+ await page.screenshot({path:'storage/login-simple-desktop.png',fullPage:true});await page.setViewportSize({width:390,height:844});await page.screenshot({path:'storage/login-simple-mobile.png',fullPage:true});await page.setViewportSize({width:1280,height:720});
  expect((await page.request.post('/login',{form:{identifier:'admin',password:'test'}})).status()).toBe(419);
  await login(page);const theme=await page.locator('html').getAttribute('data-theme');await page.getByRole('button',{name:'Změnit vzhled'}).click();await expect(page.locator('html')).not.toHaveAttribute('data-theme',theme);
  await page.setViewportSize({width:390,height:844});const menu=page.getByRole('button',{name:'Otevřít navigaci'});await menu.click();await expect(menu).toHaveAttribute('aria-expanded','true');await page.locator('.sidebar a.nav-item[href="/notes"]').click();await expect(page).toHaveURL(/\/notes$/);await expect(page.locator('#content')).toBeEmpty();

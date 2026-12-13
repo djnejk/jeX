@@ -2,6 +2,8 @@
 
 ## dev — nový základ
 
+- Jednoduché přihlášení se značkou a formulářem, bez dekorativních hvězdiček a reklamních sloganů.
+
 - Zachované rozvržení, přihlášení vlastníka a všech 12 položek navigace.
 - Názvy neimplementovaných sekcí označené del, každá stránka má prázdný hlavní obsah.
 - Odstraněné původní moduly, jejich API, frontendové skripty, workery, závislosti a související testy.
