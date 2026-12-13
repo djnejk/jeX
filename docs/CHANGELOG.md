@@ -2,6 +2,8 @@
 
 ## dev
 
+- Editor poznámek používá Tiptap a podporuje číslované seznamy. Složky se zobrazují vedle sebe a podle šířky se zalamují.
+
 - Editor poznámek v dialogu bez obnovení stránky. Podporuje tučné písmo, kurzívu, podtržení, nadpisy a odrážky.
 
 - Složky a karty poznámek, nezařazené poznámky a rychlé myšlenky s frontou na Přehledu.

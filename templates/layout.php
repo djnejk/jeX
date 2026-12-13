@@ -6,6 +6,7 @@
 <title><?= $e($title.' · '.$config['app']['name']) ?></title>
 <link rel="stylesheet" href="<?= \App\Core\Application::assetUrl('app.css') ?>">
 <script src="<?= \App\Core\Application::assetUrl('app.js') ?>" defer></script>
+<script src="<?= \App\Core\Application::assetUrl('note-editor.js') ?>" defer></script>
 <script src="<?= \App\Core\Application::assetUrl('notes.js') ?>" defer></script>
 <?php require __DIR__.'/branding-head.php'; ?>
 </head>

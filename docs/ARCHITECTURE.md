@@ -23,3 +23,6 @@ Migrace je destruktivní pro data starých modulů. Přechod zpět na původní 
 ## Verze a styly
 
 VERSION označuje vývojovou verzi. CSS a JavaScript dostávají tuto hodnotu v URL; po další změně statických souborů je potřeba aktualizovat verzi nebo při lokálním vývoji vynutit obnovení cache. Základní styly a brandové podklady zůstávají dostupné pro nové rozhraní.
+
+
+Editor poznámek používá Tiptap. Zdroj integrace je ve frontend/note-editor.js. Po změně zdroje nebo závislostí spusťte `npm ci` a `npm run build:note-editor`. Výsledný soubor v public/assets a licenční oznámení ve frontend/NOTE-EDITOR-LICENSES.txt verzujeme společně se zdrojem, takže spuštěný web editor načítá přímo z aplikace.

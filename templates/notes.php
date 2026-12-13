@@ -15,12 +15,13 @@
                 <button type="button" class="button" data-format="bold" aria-label="Tučně" aria-pressed="false"><strong>B</strong></button>
                 <button type="button" class="button" data-format="italic" aria-label="Kurzíva" aria-pressed="false"><em>I</em></button>
                 <button type="button" class="button" data-format="underline" aria-label="Podtržení" aria-pressed="false"><u>U</u></button>
-                <button type="button" class="button" data-format="formatBlock" data-value="h2" aria-label="Nadpis 1">H1</button>
-                <button type="button" class="button" data-format="formatBlock" data-value="h3" aria-label="Nadpis 2">H2</button>
-                <button type="button" class="button" data-format="formatBlock" data-value="p" aria-label="Běžný text">Text</button>
-                <button type="button" class="button" data-format="insertUnorderedList" aria-label="Odrážky">• Seznam</button>
+                <button type="button" class="button" data-format="h2" aria-label="Nadpis 1">H1</button>
+                <button type="button" class="button" data-format="h3" aria-label="Nadpis 2">H2</button>
+                <button type="button" class="button" data-format="paragraph" aria-label="Běžný text">Text</button>
+                <button type="button" class="button" data-format="bulletList" aria-label="Odrážky">• Seznam</button>
+                <button type="button" class="button" data-format="orderedList" aria-label="Číslovaný seznam">1. Seznam</button>
             </div>
-            <div class="note-rich" contenteditable="true" role="textbox" aria-label="Poznámka" aria-multiline="true"><?= $values['body_html'] ?? $e($values['body']) ?></div>
+            <div class="note-rich"><?= $values['body_html'] ?? nl2br($e($values['body']),false) ?></div>
         </fieldset>
         <?php if($mode==='assign'||($mode!=='quick'&&($existing['kind']??'')!=='thought')): ?>
         <label>Složka<select name="folder">

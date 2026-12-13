@@ -3,3 +3,5 @@
 database/migrations/*.php -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
 *.png -text
 *.ico -text
+# Preserve whitespace inside generated JavaScript template literals.
+public/assets/note-editor.js whitespace=-blank-at-eol

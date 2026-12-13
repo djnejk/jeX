@@ -12,6 +12,12 @@ test('folder notes and quick thoughts can be filed in either destination', async
     await page.getByLabel('Název složky').fill('MC server');
     await page.getByRole('button', {name:'Vytvořit složku'}).click();
     const folderUrl = page.url();
+    const viewport = page.viewportSize();
+    await page.setViewportSize({width:390,height:844});
+    const rows = await page.locator('.notes-folders a').evaluateAll(links => links.map(link => link.getBoundingClientRect().top));
+    expect(rows).toHaveLength(2);
+    expect(rows[0]).toBe(rows[1]);
+    await page.setViewportSize(viewport);
     let navigations = 0;
     page.on('framenavigated', frame => { if (frame === page.mainFrame()) navigations++; });
     await page.getByRole('link', {name:'Nová poznámka'}).click();
@@ -25,7 +31,8 @@ test('folder notes and quick thoughts can be filed in either destination', async
     await expect(page.getByRole('dialog')).not.toBeVisible();
     await expect(page.locator('.note-preview b, .note-preview strong')).toHaveText('Zálohovat svět.');
     await page.getByRole('link', {name:/Zálohy/}).click();
-    await expect(page.locator('.note-rich b, .note-rich strong')).toHaveText('Zálohovat svět.');
+    await expect(page.getByRole('textbox',{name:'Poznámka',exact:true})).toHaveText('Zálohovat svět.');
+    await expect(page.locator('.tiptap strong')).toHaveText('Zálohovat svět.');
     await page.keyboard.press('Escape');
     await expect(page.getByRole('dialog')).not.toBeVisible();
     expect(page.url()).toBe(folderUrl);

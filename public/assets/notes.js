@@ -8,53 +8,19 @@ let noteTrigger;
 let noteLoading = false;
 let noteSaving = false;
 
+const noteEditors = new WeakMap();
+
 function initializeNoteForm(panel) {
     const form = panel.querySelector('.note-editor');
-    const editable = form.querySelector('.note-rich');
-    const controls = form.querySelector('.note-format');
     form.querySelector('[data-note-fallback]').hidden = true;
-    controls.hidden = false;
-
-    const toolbar = form.querySelector('.note-toolbar');
-    let selection;
-    function rememberSelection() {
-        const current = window.getSelection();
-        if (!current.rangeCount || !editable.contains(current.anchorNode) || !editable.contains(current.focusNode)) return;
-        selection = current.getRangeAt(0).cloneRange();
-        for (const command of ['bold', 'italic', 'underline']) {
-            toolbar.querySelector('[data-format="' + command + '"]').setAttribute('aria-pressed', document.queryCommandState(command));
-        }
-    }
-
-    editable.addEventListener('keyup', rememberSelection);
-    editable.addEventListener('pointerup', rememberSelection);
-    toolbar.addEventListener('pointerdown', rememberSelection);
-    toolbar.addEventListener('mousedown', event => {
-        if (event.target.closest('button')) event.preventDefault();
-    });
-    toolbar.addEventListener('click', event => {
-        const button = event.target.closest('[data-format]');
-        if (!button) return;
-        editable.focus();
-        if (selection) {
-            const current = window.getSelection();
-            current.removeAllRanges();
-            current.addRange(selection);
-        }
-        document.execCommand(button.dataset.format, false, button.dataset.value);
-        rememberSelection();
-    });
-    editable.addEventListener('paste', event => {
-        event.preventDefault();
-        document.execCommand('insertText', false, event.clipboardData.getData('text/plain'));
-    });
-    editable.addEventListener('drop', event => event.preventDefault());
+    form.querySelector('.note-format').hidden = false;
+    noteEditors.set(form, JexNoteEditor.attachNoteEditor(form.querySelector('.note-rich'), form.querySelector('.note-toolbar')));
 }
 
 function noteDraft(form) {
-    const editable = form.querySelector('.note-rich');
-    form.elements.body.value = editable.innerText;
-    form.elements.body_html.value = editable.innerHTML;
+    const editor = noteEditors.get(form);
+    form.elements.body.value = editor.getText({blockSeparator: '\n'});
+    form.elements.body_html.value = editor.getHTML();
     return new FormData(form);
 }
 
@@ -87,6 +53,7 @@ async function openNote(url, trigger) {
             form.elements.title.value = draft.get('title');
             form.querySelector('.note-rich').innerHTML = draft.get('body_html');
         }
+        if (previousForm) noteEditors.get(previousForm).destroy();
         noteDialogContent.replaceChildren(panel);
         initializeNoteForm(panel);
         (draft ? form.elements.folder : form.elements.title).focus();
@@ -177,6 +144,8 @@ noteDialog.addEventListener('cancel', event => {
 });
 noteDialog.addEventListener('close', () => {
     if (!noteDialog.open) {
+        const form = noteDialogContent.querySelector('.note-editor');
+        if (form) noteEditors.get(form).destroy();
         noteDialogContent.replaceChildren();
         if (!noteTrigger?.closest('[inert]')) noteTrigger?.focus();
         else menu.focus();
