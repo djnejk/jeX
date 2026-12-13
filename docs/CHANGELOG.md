@@ -2,6 +2,8 @@
 
 ## dev
 
+- Editor poznámek má širší dialog, větší plochu pro psaní a akce u spodního okraje.
+
 - Vložení ze schránky zachovává podporované formátování, nadpisy a seznamy.
 
 - Editor poznámek používá Summernote Lite s českou lištou, číslovanými seznamy a historií úprav. Složky se zobrazují vedle sebe a podle šířky se zalamují.
