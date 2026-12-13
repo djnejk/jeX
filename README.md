@@ -32,4 +32,4 @@ Aplikace běží na [localhost:3000](http://localhost:3000). Pokud už config.ph
 - [Testy](docs/TESTING.md)
 - [Změny](docs/CHANGELOG.md)
 
-Ve větvi dev se změny ukládají lokálními commity. Push a publikování se provádí pouze na výslovný pokyn.
+Průběžné změny se commitují a pushují do větve dev. Vydání, změny main a nasazení se provádějí samostatně na výslovný pokyn.

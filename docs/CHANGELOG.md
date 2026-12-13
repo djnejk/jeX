@@ -10,4 +10,4 @@
 - Názvy neimplementovaných sekcí označené del, každá stránka má prázdný hlavní obsah.
 - Odstraněné původní moduly, jejich API, frontendové skripty, workery, závislosti a související testy.
 - Migrace 021 odstraní 46 tabulek původních modulů. Účty, relace, bezpečnostní záznamy a migrační historie zůstávají zachované. Staré migrační soubory se nemění. Původní aplikace je ve větvi main.
-- Změny se ukládají pouze lokálně; automatický push a nasazení nejsou součástí tohoto vývoje.
+- Průběžné změny se commitují a pushují do dev; vydání a nasazení se řeší samostatně.
