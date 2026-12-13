@@ -9,14 +9,14 @@ test('unfinished sections are empty, navigation remains crossed out, and old fun
   await page.locator(`.sidebar a.nav-item[href="/${section}"]`).click();await expect(page).toHaveURL(new RegExp('/'+section+'$'));
   await expect(page.locator('#content')).toBeEmpty();await expect(page.locator('.sidebar .nav-item del')).toHaveCount(10);
   await expect(page.locator('.sidebar a[aria-current="page"]')).toHaveAttribute('href','/'+section);
-  await expect(page.locator('dialog')).toHaveCount(0);
+  await expect(page.getByRole('dialog')).not.toBeVisible();
  }
  expect(api).toEqual([]);
  for(const path of ['/api/v1/bootstrap','/api/v1/tasks','/api/v1/invoices','/api/v1/clients','/api/v1/queue'])expect((await page.request.get(path)).status()).toBe(404);
  for(const path of ['/api/v1/tasks','/api/v1/clients/ares','/api/v1/invoices/1/issue'])expect((await page.request.post(path,{data:{}})).status()).toBe(404);
  for(const path of ['/portal','/tasks/1','/calendar/feed/old.ics','/forgot-password'])expect((await page.request.get(path)).status()).toBe(404);
  await page.goto('/dashboard');await page.screenshot({path:'storage/dev-shell-desktop.png',fullPage:true,animations:'disabled'});
- await page.keyboard.press('q');await expect(page).toHaveURL(/notes\/new\?quick=1$/);
+ await page.keyboard.press('q');await expect(page.getByRole('dialog')).toBeVisible();await expect(page).toHaveURL(/dashboard$/);
  expect(errors).toEqual([]);
 });
 

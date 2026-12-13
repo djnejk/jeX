@@ -3,7 +3,7 @@ declare(strict_types=1);
 namespace App\Core;
 
 use App\Auth\AuthService;
-use App\Notes\Notes;
+use App\Notes\{NoteFormatting,Notes};
 
 final class Application
 {
@@ -117,11 +117,20 @@ final class Application
             if($submit){
                 try{
                     $id=$notes->save($_POST,$existing,$mode);
+                    if(($_SERVER['HTTP_X_NOTE_MODAL']??'')==='1'){
+                        http_response_code(204);
+                        return;
+                    }
                     header('Location: /notes/'.$id,true,303);
                     return;
                 }catch(HttpError $error){
                     http_response_code($error->status);
                     $errorMessage=$error->getMessage();
+                    try {
+                        $values['body_html']=NoteFormatting::clean($_POST['body_html']??null);
+                    } catch (HttpError) {
+                        $values['body_html']=null;
+                    }
                     foreach(['title'=>'title','body'=>'body','folder'=>'folder_id'] as $field=>$key){
                         if(is_string($_POST[$field]??null))$values[$key]=$_POST[$field];
                     }

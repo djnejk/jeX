@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "e3d4cb50eacc68015cccce874963e478",
+    "content-hash": "c183f86cf5e9dbeb7dd0d6caa52ce3a4",
     "packages": [
         {
             "name": "monolog/monolog",
@@ -1888,6 +1888,7 @@
     "prefer-lowest": false,
     "platform": {
         "php": ">=8.3",
+        "ext-dom": "*",
         "ext-mbstring": "*",
         "ext-pdo": "*"
     },

@@ -4,11 +4,11 @@ Vývojová větev s prázdnou kostrou aplikace. Zachovává vzhled, přihlášen
 
 ## Aktuální stav
 
-V Poznámkách můžete vytvářet složky a ukládat poznámky do nich nebo mezi **Nezařazené**. Poznámky se zobrazují jako karty a kliknutím je otevřete k úpravě.
+V Poznámkách můžete vytvářet složky a ukládat poznámky do nich nebo mezi **Nezařazené**. Poznámky se zobrazují jako karty. Novou i existující poznámku otevřete v dialogu a uložíte bez obnovení stránky. Editor nabízí tučné písmo, kurzívu, podtržení, nadpisy a odrážky.
 
 **Rychlá myšlenka** v menu nebo klávesa Q otevře formulář pro rychlý zápis. Myšlenka se zobrazí s barevným okrajem mezi nezařazenými poznámkami a zároveň na Přehledu. Po otevření zvolte **Zařadit**, upravte text podle potřeby a vyberte složku nebo **Nezařazené**. Po uložení se z ní stane běžná poznámka a zmizí ze seznamu čekajících myšlenek.
 
-Ostatní sekce jsou zatím prázdné a v menu přeškrtnuté. Pro poznámky je potřeba migrace 022, která přidá tabulky `note_folders` a `notes`.
+Ostatní sekce jsou zatím prázdné a v menu přeškrtnuté. Poznámky používají migrace 022 a 023. Formátování vyžaduje rozšíření PHP DOM.
 
 ## Lokální spuštění
 

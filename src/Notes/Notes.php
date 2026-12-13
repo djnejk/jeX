@@ -55,6 +55,7 @@ final class Notes
     {
         $title = Validator::text($input['title'] ?? '', 'title', 190, false);
         $body = Validator::text($input['body'] ?? '', 'body', 10000, false);
+        $bodyHtml = $body === '' ? null : NoteFormatting::clean($input['body_html'] ?? null);
         if ($title === '' && $body === '') throw new HttpError(422,'Vyplňte název nebo text poznámky.');
 
         $kind = $mode === 'assign' ? 'note' : ($existing['kind'] ?? ($mode === 'quick' ? 'thought' : 'note'));
@@ -64,13 +65,13 @@ final class Notes
             $this->folder($folder);
         }
         if ($existing === null) {
-            $this->db->run('INSERT INTO notes(owner_id,folder_id,title,body,kind,updated_at) VALUES (?,?,?,?,?,?)',
-                [$this->owner,$folder,$title,$body,$kind,Database::now()]);
+            $this->db->run('INSERT INTO notes(owner_id,folder_id,title,body,body_html,kind,updated_at) VALUES (?,?,?,?,?,?,?)',
+                [$this->owner,$folder,$title,$body,$bodyHtml,$kind,Database::now()]);
             return (int)$this->db->pdo->lastInsertId();
         }
 
-        $this->db->run('UPDATE notes SET folder_id=?,title=?,body=?,kind=?,updated_at=? WHERE id=? AND owner_id=?',
-            [$folder,$title,$body,$kind,Database::now(),$existing['id'],$this->owner]);
+        $this->db->run('UPDATE notes SET folder_id=?,title=?,body=?,body_html=?,kind=?,updated_at=? WHERE id=? AND owner_id=?',
+            [$folder,$title,$body,$bodyHtml,$kind,Database::now(),$existing['id'],$this->owner]);
         return (int)$existing['id'];
     }
 }

@@ -60,6 +60,7 @@ Vazby:
 | body | TEXT | ano | NULL |  |
 | kind | VARCHAR(16) | ano | NULL |  |
 | updated_at | DATETIME | ano | NULL |  |
+| body_html | TEXT | ne | NULL |  |
 
 Vazby:
 

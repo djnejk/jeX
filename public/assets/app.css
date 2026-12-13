@@ -76,3 +76,21 @@ html[data-theme=dark] .button.primary{color:#181324}html[data-theme=dark] .nav-i
 .note-tile p{white-space:pre-wrap}
 .note-thought{border:2px solid var(--accent)}
 .note-kind,.notes-back{color:var(--accent);font-size:12px;font-weight:600}
+
+.note-format{min-width:0;margin:0;padding:0;border:0}
+.note-format legend{margin-bottom:7px;font-size:12px;font-weight:600}
+.note-toolbar{display:flex;flex-wrap:wrap;gap:4px;padding:7px;border:1px solid var(--line);border-radius:8px 8px 0 0;background:var(--bg)}
+.note-toolbar .button{min-height:32px;padding:4px 10px}
+.note-toolbar [aria-pressed=true]{color:var(--accent);background:var(--accent-soft)}
+.note-rich{min-height:160px;max-height:40vh;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;padding:12px;border:1px solid var(--line);border-top:0;border-radius:0 0 8px 8px}
+.note-rich:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.note-rich h2,.note-preview h2{font-size:1.35em}
+.note-rich h3,.note-preview h3{font-size:1.15em}
+.note-preview{max-height:10em;overflow:hidden;white-space:pre-wrap}
+.note-dialog{position:fixed;inset:0;margin:auto;width:min(640px,calc(100% - 24px));max-width:none;max-height:calc(100dvh - 24px);overflow:auto;padding:20px;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:16px}
+.note-dialog::backdrop{background:#12102280}
+.note-close{float:right;margin-left:12px}
+.note-dialog .notes-back{display:none}
+.note-dialog .notes-space{gap:12px}
+.note-dialog .note-editor{clear:both}
+.note-status{position:fixed;right:16px;bottom:16px;z-index:40;max-width:calc(100% - 32px);border:1px solid var(--line);border-radius:8px;padding:10px 14px;background:var(--panel)}

@@ -2,6 +2,8 @@
 
 ## dev
 
+- Editor poznámek v dialogu bez obnovení stránky. Podporuje tučné písmo, kurzívu, podtržení, nadpisy a odrážky.
+
 - Složky a karty poznámek, nezařazené poznámky a rychlé myšlenky s frontou na Přehledu.
 
 ## Nový základ

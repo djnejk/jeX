@@ -8,9 +8,9 @@ Větev dev zachovává přihlášení a vizuální rozvržení jeX. Poznámky a 
 - Auth/AuthService spravuje přihlášení vlastníka, session a CLI nastavení hesla.
 - Core obsahuje databázový adaptér, router, migrátor, validaci, rate limit, logování a základní časové/stránkovací nástroje.
 - templates/layout.php vykresluje společné rozvržení. Každá položka navigace má vlastní URL, aktivní stav a u nedokončených sekcí přeškrtnutý název a prázdný obsah.
-- public/assets/app.js obsluhuje pouze mobilní navigaci, vzhled, datum v hlavičce a klávesu Q pro rychlou myšlenku. Nevolá žádné modulové API.
+- public/assets/app.js obsluhuje pouze mobilní navigaci, vzhled a datum v hlavičce. Skript notes.js otevírá poznámky i rychlé myšlenky v dialogu a po uložení obnoví obsah Přehledu nebo Poznámek bez navigace.
 
-Poznámky používají serverové formuláře s CSRF. Služba Notes omezuje čtení i zápis na vlastníka. Složený cizí klíč zajišťuje, že poznámka a její složka patří stejnému účtu. Rychlá myšlenka má druh `thought` a je vždy mimo složku. Zařazením se změní na běžnou poznámku, takže přestane vstupovat do seznamu čekajících myšlenek.
+Poznámky používají serverové formuláře s CSRF. Služba Notes omezuje čtení i zápis na vlastníka. Formátování se ukládá do samostatného sloupce body_html přidaného migrací 023. Server zachovává jen podporované HTML značky bez atributů. Starší poznámky dál používají původní prostý text. Složený cizí klíč zajišťuje, že poznámka a její složka patří stejnému účtu. Rychlá myšlenka má druh `thought` a je vždy mimo složku. Zařazením se změní na běžnou poznámku, takže přestane vstupovat do seznamu čekajících myšlenek.
 
 ## Data a migrace
 
