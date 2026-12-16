@@ -23,7 +23,7 @@ php bin/console.php user:seed
 composer serve
 ```
 
-Vstupní soubor index.php a složka assets/ jsou v kořeni projektu. Aplikace běží na [localhost:3000](http://localhost:3000). Pokud už config.php a účet existují, nevytvářejte je znovu. Tuto větev nenasazujte přes produkční main.
+Vstupní soubor `index.php` a složka `assets/` jsou v kořeni projektu. Aplikace běží na [localhost:3000](http://localhost:3000). Bez Composeru lze už připravenou aplikaci spustit příkazem `php -S localhost:3000 index.php`. Pokud už config.php a účet existují, nevytvářejte je znovu. Tuto větev nenasazujte přes produkční main.
 
 ## Dokumentace
 

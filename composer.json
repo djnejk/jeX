@@ -25,7 +25,7 @@
   },
   "scripts": {
     "test": "phpunit",
-    "serve": "php -S localhost:3000 -t . router.php"
+    "serve": "php -S localhost:3000 -t . index.php"
   },
   "config": {
     "sort-packages": true,

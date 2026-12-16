@@ -21,6 +21,6 @@ Dostupné CLI příkazy: config:init, migrate, user:seed, user:password a system
 
 ## Kořen webu
 
-Vstupní soubor `index.php` a statické soubory v `assets/` jsou přímo v kořeni projektu. Lokálně spouštějte `composer serve`, který používá `router.php` a zpřístupňuje pouze povolené soubory z `assets/`.
+Vstupní soubor `index.php` a statické soubory v `assets/` jsou přímo v kořeni projektu. Lokálně spouštějte `composer serve` nebo `php -S localhost:3000 index.php`. V obou případech funguje `index.php` jako router vestavěného PHP serveru a přímo zpřístupňuje pouze povolené soubory z `assets/`. Pokud potřebujete přístup z místní sítě, použijte `php -S 0.0.0.0:3000 index.php`. Argument `index.php` je nutný k ochraně soukromých souborů v kořeni projektu.
 
 Pokud nastavujete Nginx, použijte [vzor konfigurace](../deploy/nginx.conf) a upravte cestu ke kořeni projektu a socket PHP-FPM. Vzor povoluje spuštění pouze `index.php` a přímé servírování vybraných typů souborů z `assets/`. Ostatní požadavky zpracuje aplikace nebo skončí chybou 404. Obecné pravidlo pro spouštění PHP souborů ani `try_files $uri` mimo `assets/` do konfigurace nepřidávejte. Před načtením konfigurace spusťte `nginx -t`.
