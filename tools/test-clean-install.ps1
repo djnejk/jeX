@@ -2,7 +2,7 @@ $ErrorActionPreference = 'Stop'
 $sourceRoot = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $proofRoot = Join-Path $sourceRoot ('storage/install-proof-' + [guid]::NewGuid().ToString('N').Substring(0,12))
 New-Item -ItemType Directory -Path $proofRoot | Out-Null
-foreach ($name in @('VERSION','composer.json','composer.lock','config.example.php','src','bin','database','public','resources','templates')) {
+foreach ($name in @('VERSION','composer.json','composer.lock','config.example.php','src','bin','database','index.php','router.php','assets','resources','templates')) {
     Copy-Item -LiteralPath (Join-Path $sourceRoot $name) -Destination $proofRoot -Recurse
 }
 New-Item -ItemType Directory -Path (Join-Path $proofRoot 'storage') | Out-Null
@@ -25,7 +25,7 @@ try {
     if ($LASTEXITCODE -ne 0) { throw 'Development seed failed.' }
     & php bin/console.php system:health-check
     if ($LASTEXITCODE -ne 0) { throw 'Health check failed.' }
-    $webProcess=Start-Process -FilePath (Get-Command php).Source -ArgumentList @('-S','127.0.0.1:3002','-t','public','public/router.php') -WorkingDirectory $proofRoot -WindowStyle Hidden -PassThru -RedirectStandardOutput (Join-Path $proofRoot 'storage/http.log') -RedirectStandardError (Join-Path $proofRoot 'storage/http-error.log')
+    $webProcess=Start-Process -FilePath (Get-Command php).Source -ArgumentList @('-S','127.0.0.1:3002','-t','.','router.php') -WorkingDirectory $proofRoot -WindowStyle Hidden -PassThru -RedirectStandardOutput (Join-Path $proofRoot 'storage/http.log') -RedirectStandardError (Join-Path $proofRoot 'storage/http-error.log')
     $login=$null
     for($attempt=0;$attempt -lt 30;$attempt++) {
         try { $login=Invoke-WebRequest -Uri 'http://127.0.0.1:3002/login';break }
@@ -37,6 +37,10 @@ try {
     if (!$login.Content.Contains('href="' + $cssUrl + '"') -or ([regex]::Matches($login.Content,'<!doctype','IgnoreCase')).Count -ne 1) { throw 'Malformed login HTML or stylesheet URL.' }
     $css=Invoke-WebRequest -Uri ('http://127.0.0.1:3002' + $cssUrl)
     if ($css.StatusCode -ne 200 -or $css.Headers.'Content-Type' -notmatch 'text/css') { throw 'Versioned stylesheet MIME check failed.' }
+    foreach ($path in @('/config.php','/composer.json','/storage/install.sqlite','/bin/console.php','/assets/missing.css','/assets/%2e%2e/composer.json')) {
+        $response=Invoke-WebRequest -Uri ('http://127.0.0.1:3002' + $path) -SkipHttpErrorCheck
+        if ($response.StatusCode -ne 404) { throw "Unexpected HTTP status for $path." }
+    }
     $versionPath=Join-Path $proofRoot 'VERSION'
     $versionBytes=[IO.File]::ReadAllBytes($versionPath)
     try {

@@ -17,4 +17,10 @@ composer serve
 
 Stávající konfiguraci a účet používejte dál. Po změně schématu spusťte `php bin/console.php migrate` nad ověřenou testovací databází, aby localhost používal aktuální schéma. V tomto projektu slouží dřívější MariaDB výhradně k testování. Migrace 021 odstranila staré modulové tabulky a zachovala přihlašovací základ. Destruktivní zásahy provádějte pouze po ověření cíle, záloze a výslovném pokynu vlastníka.
 
-Dostupné CLI příkazy: config:init, migrate, user:seed, user:password a system:health-check. Staré crony a workery nejsou součástí vývojové kostry. Pro samostatný vývojový web je document root vždy public/; soukromou konfiguraci a storage nikdy nezveřejňujte.
+Dostupné CLI příkazy: config:init, migrate, user:seed, user:password a system:health-check. Staré crony a workery nejsou součástí vývojové kostry.
+
+## Kořen webu
+
+Vstupní soubor `index.php` a statické soubory v `assets/` jsou přímo v kořeni projektu. Lokálně spouštějte `composer serve`, který používá `router.php` a zpřístupňuje pouze povolené soubory z `assets/`.
+
+Pokud nastavujete Nginx, použijte [vzor konfigurace](../deploy/nginx.conf) a upravte cestu ke kořeni projektu a socket PHP-FPM. Vzor povoluje spuštění pouze `index.php` a přímé servírování vybraných typů souborů z `assets/`. Ostatní požadavky zpracuje aplikace nebo skončí chybou 404. Obecné pravidlo pro spouštění PHP souborů ani `try_files $uri` mimo `assets/` do konfigurace nepřidávejte. Před načtením konfigurace spusťte `nginx -t`.

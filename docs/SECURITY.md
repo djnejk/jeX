@@ -6,4 +6,4 @@ Přihlášení, odhlášení a zápis poznámek či složek vyžadují CSRF a ko
 
 config.php, storage a databáze zůstávají soukromé. Automatické testy používají izolovanou SQLite a nečtou skutečnou konfiguraci. Z původní aplikace se nepřenášejí aktivní notifikační transporty, platební operace ani cron procesory.
 
-Migrace 021 výslovně odstraňuje staré modulové tabulky. Před destruktivní migrací ověřte cíl připojení a úplnou zálohu. Sdílenou či produkční databázi takto měňte pouze na výslovný pokyn vlastníka. Zpřístupňujte pouze public/ a před commitem kontrolujte citlivé údaje pomocí tools/check-secrets.mjs.
+Migrace 021 výslovně odstraňuje staré modulové tabulky. Před destruktivní migrací ověřte cíl připojení a úplnou zálohu. Sdílenou či produkční databázi takto měňte pouze na výslovný pokyn vlastníka. Webový server směruje požadavky do index.php a přímo obsluhuje pouze povolené soubory v assets/. Konfigurace serveru musí toto omezení vynucovat, protože document root obsahuje také soukromé soubory. Před commitem kontrolujte citlivé údaje pomocí tools/check-secrets.mjs.

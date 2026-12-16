@@ -151,7 +151,7 @@ final class Application
     public static function assetUrl(string $name):string
     {
         if(!preg_match('/\A[a-z0-9-]+\.(?:css|js)\z/D',$name))throw new \LogicException('Invalid asset name.');
-        $file=dirname(__DIR__,2).'/public/assets/'.$name;
+        $file=dirname(__DIR__,2).'/assets/'.$name;
         if(!is_file($file))throw new \LogicException('Missing asset.');
         return '/assets/'.$name.'?v='.self::version();
     }

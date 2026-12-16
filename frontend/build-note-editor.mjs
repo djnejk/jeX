@@ -11,12 +11,12 @@ const scripts = [
 function source(file) {
     return readFileSync(file, 'utf8').replace(/\/\/[#@] sourceMappingURL=.*$/gm, '').trimEnd();
 }
-writeFileSync('public/assets/note-editor.js', scripts.map(source).join('\n;\n') + '\n');
-copyFileSync(summernote + '/summernote-lite.min.css', 'public/assets/summernote-lite.css');
-mkdirSync('public/assets/font', {recursive:true});
+writeFileSync('assets/note-editor.js', scripts.map(source).join('\n;\n') + '\n');
+copyFileSync(summernote + '/summernote-lite.min.css', 'assets/summernote-lite.css');
+mkdirSync('assets/font', {recursive:true});
 for (const extension of ['eot','ttf','woff','woff2']) {
     const file = 'font/summernote.' + extension;
-    copyFileSync(summernote + '/' + file, 'public/assets/' + file);
+    copyFileSync(summernote + '/' + file, 'assets/' + file);
 }
 
 const packages = [['jquery','LICENSE.txt'],['summernote','LICENSE'],['dompurify','LICENSE']];
