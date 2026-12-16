@@ -5,7 +5,7 @@ const noteDialogContent = noteDialog.querySelector('.note-dialog-content');
 const noteClose = noteDialog.querySelector('.note-close');
 const noteToast = Swal.mixin({
     toast: true,
-    position: 'bottom-end',
+    position: 'top-end',
     showConfirmButton: false,
     showCloseButton: true,
     closeButtonAriaLabel: 'Zavřít oznámení',
