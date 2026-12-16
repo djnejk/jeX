@@ -110,8 +110,8 @@ html[data-theme=dark] .button.primary{color:#181324}html[data-theme=dark] .nav-i
 .note-dialog::backdrop { background: #12102280; }
 .note-close { float: right; margin-left: 16px; }
 .note-dialog .notes-back { display: none; }
-.note-dialog .notes-space { gap: 20px; }
-.note-dialog h1 { font-size: clamp(21px, 3vw, 30px); line-height: 1.25; }
+.note-dialog .notes-space { display: block; }
+.note-dialog h1 { margin-bottom: 20px; font-size: clamp(21px, 3vw, 30px); line-height: 1.25; }
 .note-dialog .note-form {
     clear: both;
     max-width: none;

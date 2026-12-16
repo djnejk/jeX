@@ -22,6 +22,16 @@ test('folder notes and quick thoughts can be filed in either destination', async
     page.on('framenavigated', frame => { if (frame === page.mainFrame()) navigations++; });
     await page.getByRole('link', {name:'Nová poznámka'}).click();
     await expect(page.getByRole('dialog')).toBeVisible();
+    const dialog = page.getByRole('dialog');
+    const close = dialog.getByRole('button', {name:'Zavřít'});
+    const form = dialog.locator('.note-form');
+    for (const size of [viewport, {width:390,height:844}]) {
+        await page.setViewportSize(size);
+        const closeBox = await close.boundingBox();
+        const formBox = await form.boundingBox();
+        expect(Math.abs(formBox.x + formBox.width - closeBox.x - closeBox.width)).toBeLessThan(1);
+    }
+    await page.setViewportSize(viewport);
     await expect(page.getByLabel('Složka')).not.toHaveValue('');
     await page.getByLabel('Název', {exact:true}).fill('Zálohy');
     await page.getByRole('textbox', {name:'Poznámka',exact:true}).fill('Zálohovat svět.');
