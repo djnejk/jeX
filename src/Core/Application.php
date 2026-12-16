@@ -83,15 +83,7 @@ final class Application
             }
             $this->csrf();
             try {
-                $selected = $_FILES['photo'] ?? [];
-                $captured = $_FILES['camera'] ?? [];
-                if (($captured['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE) {
-                    if (($selected['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE) {
-                        throw new HttpError(422, 'Vyberte soubor nebo pořiďte snímek. Ke značce lze připojit jednu fotku.');
-                    }
-                    $selected = $captured;
-                }
-                $this->vehiclePlates($user)->add($_POST, $selected);
+                $this->vehiclePlates($user)->add($_POST, $_FILES['photo'] ?? []);
                 header('Location: /vehicle-plates', true, 303);
             } catch (HttpError $error) {
                 http_response_code($error->status);

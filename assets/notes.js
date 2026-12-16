@@ -180,7 +180,7 @@ document.addEventListener('click', event => {
     openNote(link.href, link);
 });
 document.addEventListener('keydown', event => {
-    if (event.key.toLowerCase() !== 'q' || event.repeat || event.defaultPrevented || noteDialog.open ||
+    if (event.key.toLowerCase() !== 'q' || event.repeat || event.defaultPrevented || document.querySelector('dialog[open]') ||
         event.altKey || event.ctrlKey || event.metaKey || event.target.closest('input, textarea, select, [contenteditable]')) return;
     event.preventDefault();
     openNote('/notes/new?quick=1', document.activeElement);

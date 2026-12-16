@@ -12,3 +12,15 @@ function applyTheme(){const saved=localStorage.getItem('jex.theme')||'system';do
 document.querySelector('[data-action="theme"]').addEventListener('click',()=>{localStorage.setItem('jex.theme',document.documentElement.dataset.theme==='dark'?'light':'dark');applyTheme();});
 systemTheme.addEventListener('change',applyTheme);applyTheme();
 document.querySelector('#today-label').textContent=new Intl.DateTimeFormat('cs-CZ',{timeZone:'Europe/Prague',weekday:'long',day:'numeric',month:'long'}).format(new Date());
+
+const plateDialog = document.querySelector('#plate-dialog');
+if (plateDialog) {
+    const plateAdd = document.querySelector('#plate-add');
+    plateAdd.addEventListener('click', () => plateDialog.showModal());
+    plateDialog.querySelector('[data-plate-close]').addEventListener('click', () => plateDialog.close());
+    plateDialog.addEventListener('close', () => plateAdd.focus());
+    if (plateDialog.open) {
+        plateDialog.removeAttribute('open');
+        plateDialog.showModal();
+    }
+}

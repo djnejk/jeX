@@ -10,7 +10,7 @@ V Poznámkách můžete vytvářet složky a ukládat poznámky do nich nebo mez
 
 Při zavření editoru s neuloženými změnami se jeX zeptá, zda chcete pokračovat v úpravách, nebo změny zahodit. Při obnovení nebo opuštění stránky zobrazí varování prohlížeč.
 
-V sekci **Registrační značky** můžete uložit název vozidla, registrační značku a případně přiložit fotku ze souboru nebo ji pořídit na mobilu. Značka se zobrazí výrazným písmem vedle náhledu. Fotky ukládá MyCDN a náhledy v jeX jsou dostupné po přihlášení.
+V sekci **Registrační značky** otevřete formulář tlačítkem **Přidat registrační značku**. Zadejte název vozidla a značku. Volitelnou fotku přiložíte přes systémový výběr souboru, který na podporovaných telefonech nabízí i fotoaparát. Značka se zobrazí výrazným písmem vedle náhledu. Fotky ukládá MyCDN a náhledy v jeX jsou dostupné po přihlášení.
 
 Ostatní sekce jsou zatím prázdné a v menu přeškrtnuté. Poznámky používají migrace 022 a 023, registrační značky migraci 024. Formátování vyžaduje rozšíření PHP DOM.
 
