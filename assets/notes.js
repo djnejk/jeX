@@ -3,18 +3,69 @@
 const noteDialog = document.querySelector('.note-dialog');
 const noteDialogContent = noteDialog.querySelector('.note-dialog-content');
 const noteClose = noteDialog.querySelector('.note-close');
-const noteStatus = document.querySelector('.note-status');
+const noteToast = Swal.mixin({
+    toast: true,
+    position: 'bottom-end',
+    showConfirmButton: false,
+    showCloseButton: true,
+    closeButtonAriaLabel: 'Zavřít oznámení',
+    timer: 5000
+});
 let noteTrigger;
 let noteLoading = false;
 let noteSaving = false;
+let noteConfirming = false;
+let standaloneSubmitting = false;
 
 const noteEditors = new WeakMap();
+const noteBaselines = new WeakMap();
 
-function initializeNoteForm(panel) {
+function initializeNoteForm(panel, baseline) {
     const form = panel.querySelector('.note-form');
     form.querySelector('[data-note-fallback]').hidden = true;
     form.querySelector('.note-format').hidden = false;
     noteEditors.set(form, JexNoteEditor.attachNoteEditor(form.querySelector('.note-rich')));
+    noteBaselines.set(form, baseline ?? noteSnapshot(form));
+}
+
+function noteSnapshot(form) {
+    return JSON.stringify([
+        form.elements.title.value,
+        noteEditors.get(form).getHTML(),
+        form.elements.folder?.value ?? ''
+    ]);
+}
+
+function noteHasChanges(form) {
+    return noteBaselines.has(form) && noteBaselines.get(form) !== noteSnapshot(form);
+}
+
+async function requestNoteClose() {
+    if (noteSaving || noteConfirming) return;
+    const form = noteDialogContent.querySelector('.note-form');
+    if (noteHasChanges(form)) {
+        noteConfirming = true;
+        try {
+            const result = await Swal.fire({
+                target: noteDialog,
+                icon: 'warning',
+                title: 'Opravdu zavřít poznámku?',
+                text: 'Neuložené změny se ztratí.',
+                showCancelButton: true,
+                confirmButtonText: 'Zavřít bez uložení',
+                cancelButtonText: 'Pokračovat v úpravách',
+                focusCancel: true,
+                heightAuto: false,
+                // Finish SweetAlert2 cleanup before hiding its parent dialog.
+                hideClass: {popup: 'swal2-noanimation', backdrop: 'swal2-noanimation'},
+                keydownListenerCapture: true
+            });
+            if (!result.isConfirmed) return;
+        } finally {
+            noteConfirming = false;
+        }
+    }
+    noteDialog.close();
 }
 
 function noteDraft(form) {
@@ -24,13 +75,8 @@ function noteDraft(form) {
     return new FormData(form);
 }
 
-function showNoteStatus(message) {
-    noteStatus.textContent = message;
-    noteStatus.hidden = message === '';
-}
-
 async function openNote(url, trigger) {
-    if (noteLoading || noteSaving) return;
+    if (noteLoading || noteSaving || noteConfirming) return;
     noteLoading = true;
     const previousForm = noteDialogContent.querySelector('form');
     const draft = previousForm && noteDraft(previousForm);
@@ -40,7 +86,6 @@ async function openNote(url, trigger) {
         noteDialog.showModal();
         closeMenu();
     }
-    showNoteStatus('');
     try {
         const response = await fetch(url);
         if (!response.ok || response.redirected) throw new Error('Poznámku se nepodařilo otevřít.');
@@ -55,7 +100,7 @@ async function openNote(url, trigger) {
         }
         if (previousForm) noteEditors.get(previousForm).destroy();
         noteDialogContent.replaceChildren(panel);
-        initializeNoteForm(panel);
+        initializeNoteForm(panel, noteBaselines.get(previousForm));
         (draft ? form.elements.folder : form.elements.title).focus();
     } catch (error) {
         if (previousForm) {
@@ -71,12 +116,13 @@ async function openNote(url, trigger) {
 }
 
 async function saveNote(form) {
-    if (noteSaving || noteLoading) return;
+    if (noteSaving || noteLoading || noteConfirming) return;
     noteSaving = true;
     const submit = form.querySelector('[type=submit]');
     const error = form.querySelector('[data-note-error]');
     submit.disabled = true;
     noteClose.disabled = true;
+    form.inert = true;
     error.hidden = true;
     try {
         const response = await fetch(form.action, {
@@ -89,8 +135,9 @@ async function saveNote(form) {
             const detail = incoming.querySelector('[data-note-error]:not([hidden])');
             throw new Error(detail?.textContent || 'Poznámku se nepodařilo uložit.');
         }
+        noteBaselines.set(form, noteSnapshot(form));
         noteDialog.close();
-        showNoteStatus('Poznámka uložena.');
+        noteToast.fire({icon: 'success', titleText: 'Poznámka uložena.'});
         try {
             const listing = await fetch(window.location.href);
             if (!listing.ok || listing.redirected) throw new Error();
@@ -101,13 +148,14 @@ async function saveNote(form) {
             content.replaceChildren(...updated.childNodes);
             if (restoreFocus) content.focus();
         } catch {
-            showNoteStatus('Poznámka je uložená. Pro aktuální seznam obnovte stránku.');
+            noteToast.fire({icon: 'warning', titleText: 'Poznámka je uložená. Pro aktuální seznam obnovte stránku.'});
         }
     } catch (failure) {
         error.textContent = failure.message;
         error.hidden = false;
     } finally {
         noteSaving = false;
+        form.inert = false;
         submit.disabled = false;
         noteClose.disabled = false;
     }
@@ -115,6 +163,15 @@ async function saveNote(form) {
 
 const standaloneNote = document.querySelector('#content [data-note-panel]');
 if (standaloneNote) initializeNoteForm(standaloneNote);
+
+window.addEventListener('beforeunload', event => {
+    const panel = noteDialog.open ? noteDialogContent : standaloneNote;
+    if (!standaloneSubmitting && noteHasChanges(panel?.querySelector('.note-form'))) {
+        event.preventDefault();
+        event.returnValue = '';
+    }
+});
+window.addEventListener('pageshow', () => { standaloneSubmitting = false; });
 
 document.addEventListener('click', event => {
     const link = event.target.closest('a[data-note-open]');
@@ -136,11 +193,13 @@ document.addEventListener('submit', event => {
         saveNote(form);
     } else {
         noteDraft(form);
+        standaloneSubmitting = true;
     }
 });
-noteClose.addEventListener('click', () => noteDialog.close());
+noteClose.addEventListener('click', requestNoteClose);
 noteDialog.addEventListener('cancel', event => {
-    if (noteSaving) event.preventDefault();
+    event.preventDefault();
+    requestNoteClose();
 });
 noteDialog.addEventListener('close', () => {
     if (!noteDialog.open) {

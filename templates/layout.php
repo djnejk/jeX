@@ -5,9 +5,11 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title><?= $e($title.' · '.$config['app']['name']) ?></title>
 <link rel="stylesheet" href="<?= \App\Core\Application::assetUrl('summernote-lite.css') ?>">
+<link rel="stylesheet" href="<?= \App\Core\Application::assetUrl('sweetalert2.css') ?>">
 <link rel="stylesheet" href="<?= \App\Core\Application::assetUrl('app.css') ?>">
 <script src="<?= \App\Core\Application::assetUrl('app.js') ?>" defer></script>
 <script src="<?= \App\Core\Application::assetUrl('note-editor.js') ?>" defer></script>
+<script src="<?= \App\Core\Application::assetUrl('sweetalert2.js') ?>" defer></script>
 <script src="<?= \App\Core\Application::assetUrl('notes.js') ?>" defer></script>
 <?php require __DIR__.'/branding-head.php'; ?>
 </head>
@@ -38,7 +40,6 @@
 <main id="content" class="content" tabindex="-1" aria-label="<?= $e($title) ?>"><?php if(isset($view))require __DIR__.'/notes.php'; ?></main>
 <footer class="app-footer"><span>jeX by DjDevs.eu</span><span class="muted">v<?= \App\Core\Application::version() ?></span></footer>
 </div>
-<p class="note-status" role="status" hidden></p>
 <dialog class="note-dialog" aria-label="Editor poznámky">
     <button class="button note-close" type="button">Zavřít</button>
     <div class="note-dialog-content"></div>

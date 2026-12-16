@@ -147,4 +147,10 @@ html[data-theme=dark] .button.primary{color:#181324}html[data-theme=dark] .nav-i
     .note-dialog { width: calc(100% - 16px); max-height: calc(100dvh - 16px); border-radius: 16px; }
     .note-dialog .note-format .note-toolbar { padding: 5px 6px; }
 }
-.note-status{position:fixed;right:16px;bottom:16px;z-index:40;max-width:calc(100% - 32px);border:1px solid var(--line);border-radius:8px;padding:10px 14px;background:var(--panel)}
+.swal2-popup {
+    --swal2-background: var(--panel);
+    --swal2-color: var(--text);
+    --swal2-border-radius: 12px;
+    --swal2-confirm-button-background-color: var(--accent);
+    --swal2-cancel-button-background-color: var(--muted);
+}

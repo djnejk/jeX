@@ -1,5 +1,47 @@
 const {test, expect} = require('./fixtures');
 
+test('unsaved notes warn on close, Escape and page reload', async ({page}) => {
+    await page.goto('/login');
+    await page.getByLabel('Uživatelské jméno nebo e-mail').fill('admin');
+    await page.getByLabel('Heslo', {exact:true}).fill('test');
+    await page.getByRole('button', {name:'Přihlásit se'}).click();
+    await page.locator('#content').getByRole('link', {name:'Rychlá myšlenka'}).click();
+    const editor = page.locator('.note-dialog');
+    const title = editor.getByLabel('Název', {exact:true});
+    const body = editor.getByRole('textbox', {name:'Poznámka',exact:true});
+    await title.fill('Rozepsaná myšlenka');
+    await editor.getByRole('button', {name:'Zavřít',exact:true}).click();
+    const confirmation = page.locator('.swal2-popup');
+    await expect(confirmation).toBeVisible();
+    await confirmation.getByRole('button', {name:'Pokračovat v úpravách'}).click();
+    await expect(confirmation).not.toBeVisible();
+    await expect(title).toHaveValue('Rozepsaná myšlenka');
+    await title.fill('');
+    await body.fill('Změněný obsah');
+    await page.keyboard.press('Escape');
+    await expect(confirmation).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(confirmation).not.toBeVisible();
+    await expect(editor).toBeVisible();
+
+    const warning = page.waitForEvent('dialog').then(async prompt => {
+        expect(prompt.type()).toBe('beforeunload');
+        await prompt.dismiss();
+    });
+    await page.evaluate(() => location.reload());
+    await warning;
+    await expect(body).toHaveText('Změněný obsah');
+    await editor.getByRole('button', {name:'Zavřít',exact:true}).click();
+    await confirmation.getByRole('button', {name:'Zavřít bez uložení'}).click();
+    await expect(editor).not.toBeVisible();
+
+    await page.locator('#content').getByRole('link', {name:'Rychlá myšlenka'}).click();
+    await expect(title).toHaveValue('');
+    await expect(body).toHaveText('');
+    await editor.getByRole('button', {name:'Zavřít',exact:true}).click();
+    await expect(editor).not.toBeVisible();
+});
+
 test('folder notes and quick thoughts can be filed in either destination', async ({page}) => {
     await page.goto('/login');
     await page.getByLabel('Uživatelské jméno nebo e-mail').fill('admin');
@@ -39,6 +81,7 @@ test('folder notes and quick thoughts can be filed in either destination', async
     await page.getByRole('button', {name:'Tučně',exact:true}).click();
     await page.getByRole('button', {name:'Uložit',exact:true}).click();
     await expect(page.getByRole('dialog')).not.toBeVisible();
+    await expect(page.locator('.swal2-toast')).toContainText('Poznámka uložena.');
     await expect(page.locator('.note-preview b, .note-preview strong')).toHaveText('Zálohovat svět.');
     await page.getByRole('link', {name:/Zálohy/}).click();
     await expect(page.getByRole('textbox',{name:'Poznámka',exact:true})).toHaveText('Zálohovat svět.');

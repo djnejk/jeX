@@ -3,14 +3,16 @@
   "private": true,
   "scripts": {
     "test:e2e": "playwright test",
-    "build:note-editor": "node frontend/build-note-editor.mjs"
+    "build:note-editor": "node frontend/build-note-editor.mjs",
+    "build:alerts": "node frontend/build-alerts.mjs"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
     "@playwright/test": "^1.58.0",
     "dompurify": "3.5.1",
     "jquery": "3.7.1",
-    "summernote": "0.9.1"
+    "summernote": "0.9.1",
+    "sweetalert2": "11.26.28"
   },
   "version": "1.0.3-dev"
 }

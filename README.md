@@ -8,6 +8,8 @@ V Poznámkách můžete vytvářet složky a ukládat poznámky do nich nebo mez
 
 **Rychlá myšlenka** v menu nebo klávesa Q otevře formulář pro rychlý zápis. Myšlenka se zobrazí s barevným okrajem mezi nezařazenými poznámkami a zároveň na Přehledu. Po otevření zvolte **Zařadit**, upravte text podle potřeby a vyberte složku nebo **Nezařazené**. Po uložení se z ní stane běžná poznámka a zmizí ze seznamu čekajících myšlenek.
 
+Při zavření editoru s neuloženými změnami se jeX zeptá, zda chcete pokračovat v úpravách, nebo změny zahodit. Při obnovení nebo opuštění stránky zobrazí varování prohlížeč.
+
 Ostatní sekce jsou zatím prázdné a v menu přeškrtnuté. Poznámky používají migrace 022 a 023. Formátování vyžaduje rozšíření PHP DOM.
 
 ## Lokální spuštění
