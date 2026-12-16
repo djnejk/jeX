@@ -2,6 +2,8 @@
 
 ## dev
 
+- Evidence registračních značek s volitelnou fotkou a náhledy z MyCDN po přihlášení.
+
 - Editor poznámek má širší dialog, větší plochu pro psaní a akce u spodního okraje.
 
 - Vložení ze schránky zachovává podporované formátování, nadpisy a seznamy.

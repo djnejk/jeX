@@ -24,6 +24,6 @@ final class SchemaPruneTest extends TestCase
     {
         $db=new Database(['driver'=>'sqlite','sqlite_path'=>':memory:']);$migrator=new Migrator($db,dirname(__DIR__).'/database/migrations');$migrator->migrate();self::assertSame([],$migrator->migrate());
         self::assertTrue(in_array('body_html',array_column($db->all('PRAGMA table_info(notes)'),'name'),true));
-        self::assertSame(['audit_logs','database_migrations','login_attempts','note_folders','notes','password_reset_tokens','user_sessions','users'],array_column($db->all("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name"),'name'));
+        self::assertSame(['audit_logs','database_migrations','login_attempts','note_folders','notes','password_reset_tokens','user_sessions','users','vehicle_plates'],array_column($db->all("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name"),'name'));
     }
 }

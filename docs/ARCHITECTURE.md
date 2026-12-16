@@ -30,3 +30,5 @@ Editor poznámek používá Summernote Lite s českou lištou a lokálně načí
 Při vložení ze schránky editor čistí HTML pomocí DOMPurify a převádí podporované styly na značky pro tučné písmo, kurzívu a podtržení. Server po uložení znovu kontroluje povolené značky.
 
 Potvrzení zavření a oznámení v pracovním prostoru používají lokální soubory SweetAlert2. Po aktualizaci závislosti spusťte `npm ci` a `npm run build:alerts`. Výsledné soubory v `assets/` a licenci ve `frontend/` verzujeme společně se zdrojem.
+
+Registrační značky ukládají jen ID souboru z MyCDN. Služba `CdnFiles` zajišťuje upload, získání metadat podle ID nebo UID a přenos náhledu po HTTPS. Metadata cachuje na pět minut v soukromém `storage/cdn-files/`. Stránka vozidel před zobrazením náhledu ověřuje přihlášení i vlastnictví záznamu. Token ani URL v CDN se neodesílají do prohlížeče.

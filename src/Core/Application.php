@@ -3,16 +3,18 @@ declare(strict_types=1);
 namespace App\Core;
 
 use App\Auth\AuthService;
+use App\Files\CdnFiles;
 use App\Notes\{NoteFormatting,Notes};
+use App\Vehicles\VehiclePlates;
 
 final class Application
 {
     public const PAGES=[
         'dashboard'=>'Přehled','inbox'=>'Inbox','tasks'=>'Úkoly','notes'=>'Poznámky',
         'calendar'=>'Kalendář','school'=>'Škola','projects'=>'Projekty','orders'=>'Zakázky',
-        'clients'=>'Klienti','invoices'=>'Faktury','history'=>'Historie','settings'=>'Nastavení',
+        'clients'=>'Klienti','invoices'=>'Faktury','vehicle-plates'=>'Registrační značky','history'=>'Historie','settings'=>'Nastavení',
     ];
-    public const ACTIVE_PAGES=['dashboard','notes'];
+    public const ACTIVE_PAGES=['dashboard','notes','vehicle-plates'];
     private Database $db;
     private AuthService $auth;
     private Router $router;
@@ -23,7 +25,9 @@ final class Application
         $this->headers();$path=parse_url($_SERVER['REQUEST_URI']??'/',PHP_URL_PATH)?:'/';
         $api=str_starts_with($path,'/api/');$level=ob_get_level();ob_start();
         try{
-            if((int)($_SERVER['CONTENT_LENGTH']??0)>262144)throw new HttpError(413,'Požadavek je příliš velký.');
+            $limit = $path === '/vehicle-plates' && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST'
+                ? VehiclePlates::PHOTO_BYTES + 262144 : 262144;
+            if((int)($_SERVER['CONTENT_LENGTH']??0)>$limit)throw new HttpError(413,'Požadavek je příliš velký.');
             $this->db=new Database($this->config['database']);$this->auth=new AuthService($this->db,$this->config);$this->session();
             (new RateLimiter($this->db,$this->config['app']['key']))->request($_SERVER['REQUEST_METHOD']??'GET',$path,$this->auth->current(),$_SERVER['REMOTE_ADDR']??'unknown');
             $this->router=new Router();$this->routes();$this->router->dispatch($_SERVER['REQUEST_METHOD']??'GET',$path);
@@ -62,22 +66,56 @@ final class Application
                 $this->notesPage($user);
                 return;
             }
+            if ($key === 'vehicle-plates') {
+                $this->vehiclePlatesPage($user);
+                return;
+            }
             if($key==='dashboard'){
                 $thoughts=(new Notes($this->db,(int)$user['id']))->thoughts();
                 $view='thoughts';
             }
             require $this->root.'/templates/layout.php';
         });
+        $this->router->add('POST', '/vehicle-plates', function () {
+            $user = $this->owner();
+            if ($_POST === [] && (int) ($_SERVER['CONTENT_LENGTH'] ?? 0) > 0) {
+                throw new HttpError(413, 'Fotka překračuje velikost povolenou nastavením PHP.');
+            }
+            $this->csrf();
+            try {
+                $selected = $_FILES['photo'] ?? [];
+                $captured = $_FILES['camera'] ?? [];
+                if (($captured['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE) {
+                    if (($selected['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE) {
+                        throw new HttpError(422, 'Vyberte soubor nebo pořiďte snímek. Ke značce lze připojit jednu fotku.');
+                    }
+                    $selected = $captured;
+                }
+                $this->vehiclePlates($user)->add($_POST, $selected);
+                header('Location: /vehicle-plates', true, 303);
+            } catch (HttpError $error) {
+                http_response_code($error->status);
+                $this->vehiclePlatesPage($user, $error->getMessage());
+            }
+        });
+        $this->router->add('GET', '/vehicle-plates/{id}/photo', function (array $params) {
+            $plates = $this->vehiclePlates($this->owner());
+            session_write_close();
+            $image = $plates->photo((int) $params['id']);
+            header('Content-Type: ' . $image['mime']);
+            header('Content-Length: ' . strlen($image['body']));
+            echo $image['body'];
+        });
         foreach (['/notes/new','/notes/{id}'] as $route) {
-            $this->router->add('GET',$route,fn(array $params)=>$this->notesPage($this->notesOwner(),$params,true));
+            $this->router->add('GET',$route,fn(array $params)=>$this->notesPage($this->owner(),$params,true));
             $this->router->add('POST',$route,function(array $params){
-                $user=$this->notesOwner();
+                $user=$this->owner();
                 $this->csrf();
                 $this->notesPage($user,$params,true,true);
             });
         }
         $this->router->add('POST','/notes/folders',function(){
-            $user=$this->notesOwner();
+            $user=$this->owner();
             $this->csrf();
             $notes=new Notes($this->db,(int)$user['id']);
             try{
@@ -90,11 +128,31 @@ final class Application
         });
     }
 
-    private function notesOwner(): array
+    private function owner(): array
     {
         $user=$this->auth->current()??throw new HttpError(401,'Nejdřív se přihlaste.');
         if($user['role']!=='owner')throw new HttpError(403,'Tato vývojová verze je pouze pro vlastníka.');
         return $user;
+    }
+
+    private function vehiclePlates(array $user): VehiclePlates
+    {
+        return new VehiclePlates(
+            $this->db,
+            (int) $user['id'],
+            new CdnFiles($this->config['files'] ?? [], $this->root . '/storage/cdn-files')
+        );
+    }
+
+    private function vehiclePlatesPage(array $user, ?string $plateError = null): void
+    {
+        $path = '/vehicle-plates';
+        $title = self::PAGES['vehicle-plates'];
+        $config = $this->config;
+        $pages = self::PAGES;
+        $plates = $this->vehiclePlates($user)->listing();
+        $view = 'vehicle-plates';
+        require $this->root . '/templates/layout.php';
     }
 
     private function notesPage(array $user,array $params=[],bool $editor=false,bool $submit=false,?string $folderError=null): void

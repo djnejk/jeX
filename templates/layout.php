@@ -37,7 +37,13 @@
 </aside>
 <div class="app-main">
 <header class="topbar"><div class="breadcrumb"><button class="icon-button mobile-menu" data-action="menu" aria-label="Otevřít navigaci" aria-controls="sidebar" aria-expanded="false">☰</button><span>Osobní prostor</span><span class="separator">/</span><strong><?= $e($title) ?></strong></div><div class="topbar-actions"><span class="today-label" id="today-label"></span><button class="icon-button" data-action="theme" aria-label="Změnit vzhled">◐</button><form action="/logout" method="post"><input type="hidden" name="_csrf" value="<?= $e($_SESSION['csrf']) ?>"><button class="button logout-button" type="submit">Odhlásit se</button></form></div></header>
-<main id="content" class="content" tabindex="-1" aria-label="<?= $e($title) ?>"><?php if(isset($view))require __DIR__.'/notes.php'; ?></main>
+<main id="content" class="content" tabindex="-1" aria-label="<?= $e($title) ?>"><?php
+if (($view ?? null) === 'vehicle-plates') {
+    require __DIR__.'/vehicle-plates.php';
+} elseif (isset($view)) {
+    require __DIR__.'/notes.php';
+}
+?></main>
 <footer class="app-footer"><span>jeX by DjDevs.eu</span><span class="muted">v<?= \App\Core\Application::version() ?></span></footer>
 </div>
 <dialog class="note-dialog" aria-label="Editor poznámky">

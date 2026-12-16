@@ -1,6 +1,6 @@
 # Databáze
 
-Schéma vývojové větve. Obsahuje přihlašovací základ, složky a poznámky.
+Schéma vývojové větve. Obsahuje přihlašovací základ, složky, poznámky a registrační značky.
 
 Vygenerováno ze všech verzovaných migrací do izolované DB. Produkční číselné FK jsou BIGINT UNSIGNED, PK AUTO_INCREMENT; všechny produkční tabulky InnoDB utf8mb4. SQLite je pouze testovací dialekt. Přesná definice a indexy viz database/migrations.
 
@@ -111,3 +111,18 @@ Vazby:
 | session_version | INTEGER | ano | 1 |  |
 | last_login_at | DATETIME | ne | NULL |  |
 | created_at | DATETIME | ano | NULL |  |
+
+## vehicle_plates
+
+| Sloupec | Typ | Povinný | Výchozí | PK |
+|---|---|---|---|---|
+| id | INTEGER | ne | NULL | ano |
+| owner_id | INTEGER | ano | NULL |  |
+| label | VARCHAR(100) | ano | NULL |  |
+| registration | VARCHAR(24) | ano | NULL |  |
+| photo_file_id | INTEGER | ne | NULL |  |
+| created_at | DATETIME | ano | NULL |  |
+
+Vazby:
+
+- owner_id → users.id, ON DELETE CASCADE.

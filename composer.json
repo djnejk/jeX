@@ -25,7 +25,7 @@
   },
   "scripts": {
     "test": "phpunit",
-    "serve": "php -S localhost:3000 -t . index.php"
+    "serve": "php -d upload_max_filesize=10M -d post_max_size=11M -S localhost:3000 -t . index.php"
   },
   "config": {
     "sort-packages": true,

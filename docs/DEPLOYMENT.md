@@ -19,6 +19,14 @@ Stávající konfiguraci a účet používejte dál. Po změně schématu spusť
 
 Dostupné CLI příkazy: config:init, migrate, user:seed, user:password a system:health-check. Staré crony a workery nejsou součástí vývojové kostry.
 
+## Fotky v registru vozidel
+
+V soukromém `config.php` nastavte v části `files` klíče `base_url` (HTTPS adresa MyCDN bez `/api.php`) a `token` (API token). JeX potřebuje PHP rozšíření cURL a Fileinfo. Značku bez fotky lze uložit i bez připojení k MyCDN.
+
+MyCDN musí zpřístupnit zdrojové soubory a náhledy pouze přihlášenému správci nebo požadavku s hlavičkou `X-Api-Token`. JeX čte metadata serverově přes `api.php` a poskytuje náhled po ověření vlastníka. Přihlašovací údaje k MyCDN a token patří do soukromé konfigurace.
+
+Pro limit 10 MB nastavuje `composer serve` hodnoty PHP automaticky. Při ručním spuštění použijte `php -d upload_max_filesize=10M -d post_max_size=11M -S localhost:3000 index.php`. Pro Nginx a PHP-FPM nastavte odpovídající limity také na obou serverech.
+
 ## Kořen webu
 
 Vstupní soubor `index.php` a statické soubory v `assets/` jsou přímo v kořeni projektu. Lokálně spouštějte `composer serve` nebo `php -S localhost:3000 index.php`. V obou případech funguje `index.php` jako router vestavěného PHP serveru a přímo zpřístupňuje pouze povolené soubory z `assets/`. Pokud potřebujete přístup z místní sítě, použijte `php -S 0.0.0.0:3000 index.php`. Argument `index.php` je nutný k ochraně soukromých souborů v kořeni projektu.

@@ -12,6 +12,7 @@ return [
         'database' => 'jex', 'username' => 'jex_app', 'password' => '', 'charset' => 'utf8mb4',
         'sqlite_path' => __DIR__ . '/storage/development.sqlite',
     ],
+    'files' => ['base_url' => '', 'token' => ''],
     'owner' => ['username' => 'admin', 'email' => 'owner@example.com', 'full_name' => 'Správce aplikace'],
     'session' => ['name' => 'jex_session', 'lifetime' => 43200, 'secure' => false],
 ];

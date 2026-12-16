@@ -154,3 +154,18 @@ html[data-theme=dark] .button.primary{color:#181324}html[data-theme=dark] .nav-i
     --swal2-confirm-button-background-color: var(--accent);
     --swal2-cancel-button-background-color: var(--muted);
 }
+.vehicle-plates { max-width: 960px; margin-inline: auto; display: grid; gap: 18px; }
+.plate-add, .plate-card { padding: clamp(14px, 3vw, 22px); border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
+.plate-add summary { cursor: pointer; color: var(--accent); font-weight: 650; }
+.plate-add form, .plate-photos { display: grid; gap: 12px; min-width: 0; }
+.plate-add form { margin-top: 16px; }
+.plate-add button { justify-self: start; }
+.plate-photos { margin: 0; padding: 12px; border: 1px solid var(--line); border-radius: 8px; }
+.plate-photos legend { padding-inline: 5px; font-weight: 600; }
+.plate-photos input { min-width: 0; max-width: 100%; }
+.plate-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 14px; padding: 0; margin: 0; list-style: none; }
+.plate-card { display: flex; justify-content: space-between; align-items: center; gap: clamp(8px, 2vw, 18px); }
+.plate-card-label { display: grid; justify-items: start; gap: 8px; min-width: 0; }
+.plate-card h2 { font-size: 15px; overflow-wrap: anywhere; }
+.plate-number { padding: 3px 8px; border: 1px solid var(--line); border-radius: 5px; background: var(--bg); font-size: clamp(19px, 3vw, 30px); line-height: 1.3; letter-spacing: .04em; overflow-wrap: anywhere; }
+.plate-thumbnail { display: block; width: min(33%, 144px); height: auto; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 7px; background: var(--bg); }
