@@ -46,20 +46,7 @@ async function requestNoteClose() {
     if (noteHasChanges(form)) {
         noteConfirming = true;
         try {
-            const result = await Swal.fire({
-                target: noteDialog,
-                icon: 'warning',
-                title: 'Opravdu zavřít poznámku?',
-                text: 'Neuložené změny se ztratí.',
-                showCancelButton: true,
-                confirmButtonText: 'Zavřít bez uložení',
-                cancelButtonText: 'Pokračovat v úpravách',
-                focusCancel: true,
-                heightAuto: false,
-                // Finish SweetAlert2 cleanup before hiding its parent dialog.
-                hideClass: {popup: 'swal2-noanimation', backdrop: 'swal2-noanimation'},
-                keydownListenerCapture: true
-            });
+            const result = await confirmDiscardChanges(noteDialog, 'Opravdu zavřít poznámku?');
             if (!result.isConfirmed) return;
         } finally {
             noteConfirming = false;

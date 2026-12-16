@@ -25,7 +25,7 @@ final class Application
         $this->headers();$path=parse_url($_SERVER['REQUEST_URI']??'/',PHP_URL_PATH)?:'/';
         $api=str_starts_with($path,'/api/');$level=ob_get_level();ob_start();
         try{
-            $limit = $path === '/vehicle-plates' && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST'
+            $limit = preg_match('~^/vehicle-plates(?:/[1-9][0-9]*)?$~D', $path) && ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST'
                 ? VehiclePlates::PHOTO_BYTES + 262144 : 262144;
             if((int)($_SERVER['CONTENT_LENGTH']??0)>$limit)throw new HttpError(413,'Požadavek je příliš velký.');
             $this->db=new Database($this->config['database']);$this->auth=new AuthService($this->db,$this->config);$this->session();
@@ -76,20 +76,9 @@ final class Application
             }
             require $this->root.'/templates/layout.php';
         });
-        $this->router->add('POST', '/vehicle-plates', function () {
-            $user = $this->owner();
-            if ($_POST === [] && (int) ($_SERVER['CONTENT_LENGTH'] ?? 0) > 0) {
-                throw new HttpError(413, 'Fotka překračuje velikost povolenou nastavením PHP.');
-            }
-            $this->csrf();
-            try {
-                $this->vehiclePlates($user)->add($_POST, $_FILES['photo'] ?? []);
-                header('Location: /vehicle-plates', true, 303);
-            } catch (HttpError $error) {
-                http_response_code($error->status);
-                $this->vehiclePlatesPage($user, $error->getMessage());
-            }
-        });
+        foreach (['/vehicle-plates', '/vehicle-plates/{id}'] as $plateRoute) {
+            $this->router->add('POST', $plateRoute, fn(array $params) => $this->saveVehiclePlate(isset($params['id']) ? (int) $params['id'] : null));
+        }
         $this->router->add('GET', '/vehicle-plates/{id}/photo', function (array $params) {
             $plates = $this->vehiclePlates($this->owner());
             session_write_close();
@@ -136,7 +125,26 @@ final class Application
         );
     }
 
-    private function vehiclePlatesPage(array $user, ?string $plateError = null): void
+    private function saveVehiclePlate(?int $id): void
+    {
+        $user = $this->owner();
+        if ($_POST === [] && (int) ($_SERVER['CONTENT_LENGTH'] ?? 0) > 0) {
+            throw new HttpError(413, 'Fotka překračuje velikost povolenou nastavením PHP.');
+        }
+        $this->csrf();
+        try {
+            $this->vehiclePlates($user)->save($_POST, $_FILES['photo'] ?? [], $id);
+            header('Location: /vehicle-plates', true, 303);
+        } catch (HttpError $error) {
+            if ($error->status === 404) {
+                throw $error;
+            }
+            http_response_code($error->status);
+            $this->vehiclePlatesPage($user, $error->getMessage(), $id);
+        }
+    }
+
+    private function vehiclePlatesPage(array $user, ?string $plateError = null, ?int $plateEditId = null): void
     {
         $path = '/vehicle-plates';
         $title = self::PAGES['vehicle-plates'];

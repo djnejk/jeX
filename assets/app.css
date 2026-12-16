@@ -160,6 +160,19 @@ html[data-theme=dark] .button.primary{color:#181324}html[data-theme=dark] .nav-i
 #plate-dialog .dialog-footer { flex-wrap: wrap; }
 .plate-card { padding: clamp(14px, 3vw, 22px); border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
 .plate-form-fields { display: grid; gap: 14px; padding: clamp(16px, 4vw, 26px); }
+.plate-details {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    min-width: 0;
+    margin: 0;
+    padding: 12px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+}
+.plate-details legend { padding-inline: 5px; font-weight: 650; }
+.plate-detail-wide { grid-column: 1 / -1; }
+.plate-power output { display: block; min-height: 1.55em; margin-top: 4px; }
 .plate-file {
     min-width: 0;
     padding: 6px;
@@ -181,8 +194,13 @@ html[data-theme=dark] .button.primary{color:#181324}html[data-theme=dark] .nav-i
 }
 .plate-file:hover, .plate-file:focus-visible { border-color: var(--accent); }
 .plate-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 14px; padding: 0; margin: 0; list-style: none; }
-.plate-card { display: flex; justify-content: space-between; align-items: center; gap: clamp(8px, 2vw, 18px); }
+.plate-card { display: flex; justify-content: space-between; align-items: flex-start; gap: clamp(8px, 2vw, 18px); }
 .plate-card-label { display: grid; justify-items: start; gap: 8px; min-width: 0; }
+.plate-card-side { display: grid; justify-items: end; gap: 10px; flex-shrink: 0; max-width: 33%; }
+.plate-card-details { display: grid; gap: 3px; margin: 0; font-size: 12px; }
+.plate-card-details div { display: flex; flex-wrap: wrap; column-gap: 6px; }
+.plate-card-details dt { color: var(--muted); }
+.plate-card-details dd { margin: 0; overflow-wrap: anywhere; min-width: 0; }
 .plate-card h2 { font-size: 15px; overflow-wrap: anywhere; }
 .plate-number { padding: 3px 8px; border: 1px solid var(--line); border-radius: 5px; background: var(--bg); font-size: clamp(19px, 3vw, 30px); line-height: 1.3; letter-spacing: .04em; overflow-wrap: anywhere; }
-.plate-thumbnail { display: block; width: min(33%, 144px); height: auto; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 7px; background: var(--bg); }
+.plate-thumbnail { display: block; width: 144px; max-width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 7px; background: var(--bg); }

@@ -122,6 +122,13 @@ Vazby:
 | registration | VARCHAR(24) | ano | NULL |  |
 | photo_file_id | INTEGER | ne | NULL |  |
 | created_at | DATETIME | ano | NULL |  |
+| vin | VARCHAR(17) | ne | NULL |  |
+| make | VARCHAR(80) | ne | NULL |  |
+| model | VARCHAR(80) | ne | NULL |  |
+| model_year | SMALLINT | ne | NULL |  |
+| fuel | VARCHAR(24) | ne | NULL |  |
+| engine_liters | DECIMAL(5,3) | ne | NULL |  |
+| power_kw | DECIMAL(6,2) | ne | NULL |  |
 
 Vazby:
 

@@ -12,7 +12,9 @@ Při zavření editoru s neuloženými změnami se jeX zeptá, zda chcete pokra�
 
 V sekci **Registrační značky** otevřete formulář tlačítkem **Přidat registrační značku**. Zadejte název vozidla a značku. Volitelnou fotku přiložíte přes systémový výběr souboru, který na podporovaných telefonech nabízí i fotoaparát. Značka se zobrazí výrazným písmem vedle náhledu. Fotky ukládá MyCDN a náhledy v jeX jsou dostupné po přihlášení.
 
-Ostatní sekce jsou zatím prázdné a v menu přeškrtnuté. Poznámky používají migrace 022 a 023, registrační značky migraci 024. Formátování vyžaduje rozšíření PHP DOM.
+U vozidla můžete doplnit VIN, značku, model, ročník, palivo, objem motoru a výkon. Výkon v kW se přepočítá na metrické koně. Ikona tužky na kartě otevře uložené vozidlo k úpravě. Zahození neuložených změn vyžaduje potvrzení.
+
+Ostatní sekce jsou zatím prázdné a v menu přeškrtnuté. Poznámky používají migrace 022 a 023, registrační značky migrace 024 a 025. Formátování vyžaduje rozšíření PHP DOM.
 
 ## Lokální spuštění
 
